@@ -482,4 +482,4 @@ Use `claude plugin …` in the terminal and `/plugin …` inside Claude Code. Da
 
 ## License
 
-MIT © 2026 yeschan (Hanyang Univ, Pennsylvania State Univ). The pstack-derived skills, agents and docs are MIT © 2026 Lauren Tan; see `LICENSE`.
+MIT © 2026 yeschan (Hanyang Univ, Pennsylvania State Univ)
