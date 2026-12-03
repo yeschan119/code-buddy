@@ -4,11 +4,11 @@ description: Extracts the user's corrections and pushback from this session into
 argument-hint: "[topic] (if omitted, inferred from the session)"
 ---
 
-# /kane:learn — accumulate lessons
+# /code-buddy:learn — accumulate lessons
 
 Topic: `$ARGUMENTS`
 
-The kane hook injects `.claude/lessons.md` automatically at session start. Lessons accumulated here change behavior in the next session.
+The code-buddy hook injects `.claude/lessons.md` automatically at session start. Lessons accumulated here change behavior in the next session.
 
 ## 1. Find corrections
 Find the points in this session where the user corrected, pushed back, or showed frustration (in any language — e.g. "no", "that's not what I meant", "again", "why did you do that", repeating the same request, telling you to revert a result).

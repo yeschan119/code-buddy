@@ -1,4 +1,4 @@
-"""Statusline — renders the kane HUD from the JSON Claude Code passes on stdin.
+"""Statusline — renders the code-buddy HUD from the JSON Claude Code passes on stdin.
 
 Line 1: branch:<name> (omitted outside a git repo)
 Line 2: Model: <name> | 5h:<n>%(<reset>) day:<n>% wk:<n>%(<reset>) | session:<duration> | ctx:<n>%
@@ -19,7 +19,7 @@ GREEN, YELLOW, RED, DIM, RESET = "\033[32m", "\033[33m", "\033[31m", "\033[2m", 
 EPOCH_MS_THRESHOLD = 10_000_000_000
 # Daily allotment is 1/7 of the weekly limit; wk% at the first render of the day is the baseline.
 DAYS_PER_WEEK = 7
-DAILY_STATE_PATH = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "kane" / "daily_usage.json"
+DAILY_STATE_PATH = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "code-buddy" / "daily_usage.json"
 
 
 def read_stdin():

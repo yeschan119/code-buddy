@@ -4,12 +4,12 @@ description: Use after finishing an implementation, bug fix, refactor, or config
 argument-hint: "[what to verify]"
 ---
 
-# /kane:verify — post-implementation verification
+# /code-buddy:verify — post-implementation verification
 
 Target: `$ARGUMENTS` (if empty, this session's changes)
 
 This is the closing step that turns "should work" into "verified". Do not redesign.
-If the change is large or needs separation from the implementing context, hand it to the `kane:verifier` agent.
+If the change is large or needs separation from the implementing context, hand it to the `code-buddy:verifier` agent.
 
 ## 1. Fix the scope
 - Use `git status`·`git diff --stat` to separate files changed this time from files that were already dirty.

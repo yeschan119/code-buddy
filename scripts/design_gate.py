@@ -57,9 +57,9 @@ def main():
     blocked = list(dict.fromkeys(p for p in candidates if is_protected(p, project_dir, cwd)))
     if not blocked:
         return
-    emit_decision("deny", "[kane] Code edit blocked before approval: " + ", ".join(blocked[:MAX_LISTED_PATHS]) + ". "
-                  "First follow the /kane:design procedure (classify mode → investigate → design → approval gate) and get user approval. "
-                  "For a simple fix, the user opens it with /kane:design on [minutes]. Claude does not open the gate on its own.")
+    emit_decision("deny", "[code-buddy] Code edit blocked before approval: " + ", ".join(blocked[:MAX_LISTED_PATHS]) + ". "
+                  "First follow the /code-buddy:design procedure (classify mode → investigate → design → approval gate) and get user approval. "
+                  "For a simple fix, the user opens it with /code-buddy:design on [minutes]. Claude does not open the gate on its own.")
 
 
 if __name__ == "__main__":

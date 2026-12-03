@@ -1,4 +1,4 @@
-"""Shared utilities for kane hooks — reading the payload, gate state, emitting hook decisions."""
+"""Shared utilities for code-buddy hooks — reading the payload, gate state, emitting hook decisions."""
 import hashlib
 import json
 import os
@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 # Gate state lives in the user's home, not the project — so it never dirties the repo or slips into a commit.
-GATE_ROOT = Path.home() / ".claude" / "kane" / "gates"
+GATE_ROOT = Path.home() / ".claude" / "code-buddy" / "gates"
 
 
 def read_payload():

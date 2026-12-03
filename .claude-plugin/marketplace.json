@@ -1,16 +1,30 @@
 {
-  "name": "claude-kane",
+  "name": "code-buddy",
   "description": "A Claude Code dev harness with only what you need",
   "owner": {
     "name": "yeschan119"
   },
   "plugins": [
     {
-      "name": "kane",
+      "name": "code-buddy",
       "source": "./",
       "description": "Design-approval gate, dangerous-command guard, verification & review workflow, lesson memory, pstack engineering skills",
       "version": "0.1.6",
       "category": "development"
+    },
+    {
+      "name": "chat-sections",
+      "source": "./mods/chat-sections",
+      "description": "/sections: 대화창에는 질문·답변만 남기고, 실행 과정과 코드 수정은 각자의 패널로 분리 (mod)",
+      "version": "0.1.0",
+      "category": "productivity"
+    },
+    {
+      "name": "prompt-history",
+      "source": "./mods/prompt-history",
+      "description": "/history: 이번 세션에서 입력한 질문을 버튼 목록으로 보여 주고, 누르면 그 질문의 답변을 보여 줌 (mod)",
+      "version": "0.1.0",
+      "category": "productivity"
     }
   ]
 }

@@ -1,4 +1,4 @@
-# claude-kane
+# code-buddy
 
 > A Claude Code harness: design-approval gate, destructive-command guard, verification & review workflow, and lesson memory — plus pstack's engineering skills, playbooks and principles, run behind the same approval gate.
 
@@ -7,8 +7,12 @@ Install it once and every repo gets the same development rules and safety rails.
 ## Install
 
 ```
-/plugin marketplace add yeschan119/claude-kane
-/plugin install kane@claude-kane
+/plugin marketplace add yeschan119/code-buddy
+/plugin install code-buddy@code-buddy
+
+# optional UI mods (Claude Code v2.1.287+)
+/plugin install chat-sections@code-buddy    # /sections
+/plugin install prompt-history@code-buddy   # /history
 ```
 
 Requirements: `python3` (3.8+), `git`. No extra packages.
@@ -18,11 +22,26 @@ To ship it with a team repo, add the following to `.claude/settings.json`. Trust
 ```json
 {
   "extraKnownMarketplaces": {
-    "claude-kane": { "source": { "source": "github", "repo": "yeschan119/claude-kane" } }
+    "code-buddy": { "source": { "source": "github", "repo": "yeschan119/code-buddy" } }
   },
-  "enabledPlugins": { "kane@claude-kane": true }
+  "enabledPlugins": {
+    "code-buddy@code-buddy": true,
+    "chat-sections@code-buddy": true,
+    "prompt-history@code-buddy": true
+  }
 }
 ```
+
+## UI mods
+
+Two interface mods ship as separate plugins in the same marketplace (their state is keyed by plugin name, so each stays its own plugin). Sources live under [`mods/`](./mods).
+
+| Command | Plugin | What it does |
+|---|---|---|
+| `/sections` | `chat-sections` | Keeps only questions and answers in the chat; tool runs and code edits move to their own panels |
+| `/history` | `prompt-history` | Lists this session's prompts as buttons; pressing one shows that prompt's answer |
+
+Mods run as your user with no sandbox. Check them with `claude plugin validate mods/<name>` before changing them.
 
 ## What's inside
 
@@ -30,50 +49,50 @@ To ship it with a team repo, add the following to `.claude/settings.json`. Trust
 |---|---|---|
 | Rules | `rules/RULES.md` | Work gates, DRY·KISS·YAGNI, verification & done criteria, git & risky operations, reporting, reply language (the user's). Injected at session start |
 | | `rules/STYLE.md` | Detailed naming, structure, exception and logging standards. Not injected; read by designer and reviewer |
-| Skills | `/kane:design` | Mode classification → investigation → design → **approval gate** → implementation → verification → completion report. `on/off/status` controls the gate |
-| | `/kane:verify` | Checks input, output, exceptions, logs and regressions with execution evidence and returns PASS / FAIL / INCOMPLETE |
-| | `/kane:review` | Inspects branch/PR changes for intent, quality, layering and data; verdict based on net change (read-only) |
-| | `/kane:learn` | Accumulates user corrections in `.claude/lessons.md`. Auto-injected in the next session |
-| | `/kane:danger` | Turns the dangerous-command gate on/off (user only) |
-| | `/kane:testfile` | Turns the test-file commit gate on/off (user only) |
-| | `/kane:hud` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | `/kane:poteto-mode` and 58 more | pstack's engineering skills, playbooks and principles — see [Engineering skills](#engineering-skills-from-pstack) |
+| Skills | `/code-buddy:design` | Mode classification → investigation → design → **approval gate** → implementation → verification → completion report. `on/off/status` controls the gate |
+| | `/code-buddy:verify` | Checks input, output, exceptions, logs and regressions with execution evidence and returns PASS / FAIL / INCOMPLETE |
+| | `/code-buddy:review` | Inspects branch/PR changes for intent, quality, layering and data; verdict based on net change (read-only) |
+| | `/code-buddy:learn` | Accumulates user corrections in `.claude/lessons.md`. Auto-injected in the next session |
+| | `/code-buddy:danger` | Turns the dangerous-command gate on/off (user only) |
+| | `/code-buddy:testfile` | Turns the test-file commit gate on/off (user only) |
+| | `/code-buddy:hud` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
+| | `/code-buddy:poteto-mode` and 58 more | pstack's engineering skills, playbooks and principles — see [Engineering skills](#engineering-skills-from-pstack) |
 | Agents | `investigator` · `designer` · `verifier` · `reviewer` | Investigation · per-mode design · separate-lane verification · review |
 | | `poteto-agent` · `comment-sicko` | pstack delegate wrapper · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `bash_guard.py` | Blocks irreversible commands and test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
 | | `design_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
-| Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/kane:hud` on/off |
+| Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:hud` on/off |
 
 ## How it works
 
-**Design gate** — locked by default. Claude follows the `/kane:design` procedure, shows a design, gets approval, then opens the gate. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/kane:design on 30` and lock it again with `/kane:design off` when done.
+**Design gate** — locked by default. Claude follows the `/code-buddy:design` procedure, shows a design, gets approval, then opens the gate. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:design on 30` and lock it again with `/code-buddy:design off` when done.
 
 **Block vs. confirm**
 
 | Level | Command | How to allow |
 |---|---|---|
-| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, branch/tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/kane:danger on [min]` |
-| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/kane:testfile on [min]` |
+| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, branch/tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:danger on [min]` |
+| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/code-buddy:testfile on [min]` |
 | Block | `gh pr create` without `--base` | Specify `--base` |
 | Confirm | `git commit/push/merge/rebase/reset/switch/checkout/pull…`, `gh pr create/merge`, `docker up/down…`, `rm`, `chmod`, `sudo`, package installs, migrations | Approve in the confirmation prompt |
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
-**Gate state** is stored in `~/.claude/kane/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo.
+**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo.
 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 
 ## Engineering skills (from pstack)
 
-kane bundles every skill, playbook, principle and agent from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan), taken from its Claude Code build. Names are kept; only the plugin prefix changed (`/pstack:x` → `/kane:x`, `setup-pstack` → `setup-models`). Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `statechart` and `poteto-mode/scripts/watch-pr`.
+code-buddy bundles every skill, playbook, principle and agent from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan), taken from its Claude Code build. Names are kept; only the plugin prefix changed (`/pstack:x` → `/code-buddy:x`, `setup-pstack` → `setup-models`). Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `statechart` and `poteto-mode/scripts/watch-pr`.
 
-**Approval still comes first.** `/kane:poteto-mode` and its playbooks stop at the kane ④ approval gate and ask for commit, push and PR one by one. Say "never-block" / "묻지 말고 진행" to run a task end to end the pstack way (irreversible actions still stop). See `rules/RULES.md`.
+**Approval still comes first.** `/code-buddy:poteto-mode` and its playbooks stop at the code-buddy ④ approval gate and ask for commit, push and PR one by one. Say "never-block" / "묻지 말고 진행" to run a task end to end the pstack way (irreversible actions still stop). See `rules/RULES.md`.
 
-Start with `/kane:poteto-mode <task>`. Model roles: `/kane:setup-models` (writes `~/.claude/rules/kane-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
+Start with `/code-buddy:poteto-mode <task>`. Model roles: `/code-buddy:setup-models` (writes `~/.claude/rules/code-buddy-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
 
 <details>
-<summary>Playbooks used by /kane:poteto-mode</summary>
+<summary>Playbooks used by /code-buddy:poteto-mode</summary>
 
 | playbook | for |
 |---|---|
@@ -107,41 +126,41 @@ Start with `/kane:poteto-mode <task>`. Model roles: `/kane:setup-models` (writes
 
 | skill | use it when |
 |---|---|
-| [`/kane:poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
-| [`/kane:poteto-help`](./skills/poteto-help/SKILL.md) | you're new to kane, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/poteto-help`. |
-| [`/kane:in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `/in-your-own-words`. |
-| [`/kane:sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `/sharpen`. |
-| [`/kane:reframe`](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `/reframe`. |
-| [`/kane:how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
-| [`/kane:why`](./skills/why/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
-| [`/kane:recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
-| [`/kane:ketchup`](./skills/ketchup/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
-| [`/kane:ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `/ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
-| [`/kane:blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
-| [`/kane:architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
-| [`/kane:arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
-| [`/kane:swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
-| [`/kane:interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
-| [`/kane:automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/kane:make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
-| [`/kane:setup-models`](./skills/setup-models/SKILL.md) | you want to pick which models kane uses per role. detects your models and writes a config rule. |
-| [`/kane:reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
-| [`/kane:correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
-| [`/kane:teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
-| [`/kane:tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
-| [`/kane:benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
-| [`/kane:no-comments`](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
-| [`/kane:typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
-| [`/kane:figure-it-out`](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
-| [`/kane:show-me-your-work`](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
-| [`/kane:create-verification-skill`](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
-| [`/kane:maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
-| [`/kane:create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
-| [`/kane:maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | code your formal verification covers has changed since it was last checked. updates the model, harness, or properties to match the code, reruns, and says whether each failure is drift in the verification or a bug in the code. |
-| [`/kane:statechart`](./skills/statechart/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
-| [`/kane:unslop`](./skills/unslop/SKILL.md) | you're cleaning up writing. removes AI tells. |
-| [`/kane:bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
-| [`/kane:technical-writing`](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
+| [`/code-buddy:poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
+| [`/code-buddy:poteto-help`](./skills/poteto-help/SKILL.md) | you're new to code-buddy, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/poteto-help`. |
+| [`/code-buddy:in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `/in-your-own-words`. |
+| [`/code-buddy:sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `/sharpen`. |
+| [`/code-buddy:reframe`](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `/reframe`. |
+| [`/code-buddy:how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
+| [`/code-buddy:why`](./skills/why/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
+| [`/code-buddy:recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
+| [`/code-buddy:ketchup`](./skills/ketchup/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
+| [`/code-buddy:ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `/ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
+| [`/code-buddy:blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
+| [`/code-buddy:architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
+| [`/code-buddy:arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
+| [`/code-buddy:swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
+| [`/code-buddy:interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
+| [`/code-buddy:automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
+| [`/code-buddy:make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
+| [`/code-buddy:setup-models`](./skills/setup-models/SKILL.md) | you want to pick which models code-buddy uses per role. detects your models and writes a config rule. |
+| [`/code-buddy:reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
+| [`/code-buddy:correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
+| [`/code-buddy:teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
+| [`/code-buddy:tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
+| [`/code-buddy:benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
+| [`/code-buddy:no-comments`](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
+| [`/code-buddy:typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
+| [`/code-buddy:figure-it-out`](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
+| [`/code-buddy:show-me-your-work`](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
+| [`/code-buddy:create-verification-skill`](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
+| [`/code-buddy:maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
+| [`/code-buddy:create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
+| [`/code-buddy:maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | code your formal verification covers has changed since it was last checked. updates the model, harness, or properties to match the code, reruns, and says whether each failure is drift in the verification or a bug in the code. |
+| [`/code-buddy:statechart`](./skills/statechart/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
+| [`/code-buddy:unslop`](./skills/unslop/SKILL.md) | you're cleaning up writing. removes AI tells. |
+| [`/code-buddy:bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
+| [`/code-buddy:technical-writing`](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
 
 </details>
 
@@ -177,14 +196,14 @@ Start with `/kane:poteto-mode <task>`. Model roles: `/kane:setup-models` (writes
 
 </details>
 
-Agents: `kane:poteto-agent` (delegate wrapper spawned by `poteto-mode`; reads it in full first) · `kane:comment-sicko` (read-only comment reviewer, used by `/kane:no-comments`).
+Agents: `code-buddy:poteto-agent` (delegate wrapper spawned by `poteto-mode`; reads it in full first) · `code-buddy:comment-sicko` (read-only comment reviewer, used by `/code-buddy:no-comments`).
 
 ## Session cost
 
 | Item | Tokens | Measurement |
 |---|---|---|
 | Fixed per session | ~6,800 (estimate) | Sum of the two rows below; before pstack was added, `claude -p` measured ~2,200 (27,283 → 29,463) |
-| └ Skill & agent list | ~5,600 | `claude --plugin-dir . plugin details kane` (0.1.5; was ~1,060 before pstack) |
+| └ Skill & agent list | ~5,600 | `claude --plugin-dir . plugin details code-buddy` (0.1.5; was ~1,060 before pstack) |
 | └ Rule injection (SessionStart) | ~1,200 | Only `RULES.md` is injected; agents read `STYLE.md` when needed. Grows by the size of `.claude/lessons.md` if present |
 | Per invocation | 40 ~ 5,300 | Per skill/agent (see `plugin details`) |
 
@@ -195,17 +214,17 @@ The version lives in two places, `plugin.json` and `marketplace.json`, and they 
 1. Bump `version` in both files together, then commit and push (if the version is unchanged, installs won't see an update)
 2. `claude plugin validate .`
 3. Check with `claude plugin tag . --dry-run`, then `claude plugin tag . --push` — this is rejected if the two versions differ
-4. On the installed side: `/plugin marketplace update claude-kane` → `/plugin update kane@claude-kane` → restart
+4. On the installed side: `/plugin marketplace update code-buddy` → `/plugin update code-buddy@code-buddy` → restart
 
-Tags are named `kane--v<version>`.
+Tags are named `code-buddy--v<version>`.
 
 ## Disabling
 
-To disable it in a single repo, add `"enabledPlugins": { "kane@claude-kane": false }` to `.claude/settings.json`. To remove it completely, run `/plugin uninstall kane@claude-kane`.
+To disable it in a single repo, add `"enabledPlugins": { "code-buddy@code-buddy": false }` to `.claude/settings.json`. To remove it completely, run `/plugin uninstall code-buddy@code-buddy`.
 
 ## Recommended plugins
 
-kane covers only rules and safety rails. Below are plugins worth pairing with it when needed. Each is installed separately.
+code-buddy covers only rules and safety rails. Below are plugins worth pairing with it when needed. Each is installed separately.
 
 <details>
 <summary><b>superpowers</b> — development technique skills</summary>
@@ -318,8 +337,8 @@ Two skills, `video` and `image`. Based on directing, camera and editing rules, t
 
 Things to watch when combining them:
 
-- superpowers and oh-my-claudecode also have planning, verification and review procedures that overlap with kane's `/kane:design`, `/kane:verify` and `/kane:review`. Use only one side's procedure per task.
-- oh-my-claudecode is heavy (lots of session context and hooks) and has autonomous execution modes. kane's hooks keep working and still block dangerous commands, but we recommend enabling it at project scope only in repos that need it.
+- superpowers and oh-my-claudecode also have planning, verification and review procedures that overlap with code-buddy's `/code-buddy:design`, `/code-buddy:verify` and `/code-buddy:review`. Use only one side's procedure per task.
+- oh-my-claudecode is heavy (lots of session context and hooks) and has autonomous execution modes. code-buddy's hooks keep working and still block dangerous commands, but we recommend enabling it at project scope only in repos that need it.
 - understand-anything and oh-my-mermaid scan the entire codebase, so they use a lot of tokens on large repos. Try them on a small repo first.
 
 ## Recommended skills
@@ -360,7 +379,7 @@ While you work, a separate agent records observations, and at the start of the n
   - Ask something like "how did we fix that auth bug last time?" and the `mem-search` skill finds past records.
   - Browse records, sessions and settings at `/viewer` on the worker address printed at startup.
   - Installation asks you to log in and choose a memory provider (paid observer trial, your own API key, or an Anthropic plan). Anonymous usage telemetry is on by default; turn it off with `npx claude-mem telemetry disable`.
-  - kane's `/kane:learn` explicitly records only lessons from user corrections, while claude-mem automatically records all of your work.
+  - code-buddy's `/code-buddy:learn` explicitly records only lessons from user corrections, while claude-mem automatically records all of your work.
 
 </details>
 

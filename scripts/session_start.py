@@ -22,7 +22,7 @@ def build_context(project_dir):
     rules = (PLUGIN_ROOT / "rules" / "RULES.md").read_text()
     gate_command = f'python3 "{PLUGIN_ROOT / "scripts" / "gate.py"}"'
     parts = [
-        "[kane] Apply the rules below for this entire session.",
+        "[code-buddy] Apply the rules below for this entire session.",
         rules,
         f"Gate command: {gate_command} <design|danger|testfile> <on [minutes]|off|status>",
         f"Rules folder (RULES.md, STYLE.md; pass to subagents): {PLUGIN_ROOT / 'rules'}",

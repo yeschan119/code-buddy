@@ -1,4 +1,4 @@
-# kane code style (not injected into the session — read during design·review)
+# code-buddy code style (not injected into the session — read during design·review)
 
 ## Names
 - Make the role obvious. Functions start with a verb (`createUser`), classes are nouns (`OrderRepository`), booleans use `is/has/can`.

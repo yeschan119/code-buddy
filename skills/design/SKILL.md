@@ -1,10 +1,10 @@
 ---
 name: design
-description: Use before writing code when a request changes code (feature-add, feature-change, bug-fix). Triggers — "add", "build", "change", "fix", "doesn't work", "error", "bug", "implement" / "추가해", "만들어", "수정해", "바꿔", "고쳐", "안 돼", "에러 나", "버그", "구현해". Classify mode → investigate → design → approval gate → implement → verify → completion report. Also return to this procedure when a kane hook blocks an edit. Arguments on/off/status operate the design gate.
+description: Use before writing code when a request changes code (feature-add, feature-change, bug-fix). Triggers — "add", "build", "change", "fix", "doesn't work", "error", "bug", "implement" / "추가해", "만들어", "수정해", "바꿔", "고쳐", "안 돼", "에러 나", "버그", "구현해". Classify mode → investigate → design → approval gate → implement → verify → completion report. Also return to this procedure when a code-buddy hook blocks an edit. Arguments on/off/status operate the design gate.
 argument-hint: "<task request> | on [minutes] | off | status"
 ---
 
-# /kane:design — implement after design approval
+# /code-buddy:design — implement after design approval
 
 Arguments: `$ARGUMENTS`
 
@@ -17,11 +17,11 @@ Arguments: `$ARGUMENTS`
 | Step | What to do | Owner |
 |---|---|---|
 | ① Classify | One of feature-add·feature-change·bug-fix + rationale (quote the request). If ambiguous, ask once with options | main |
-| ② Investigate | Entry point·call path·related files (max 5)·duplicate implementations·consumers·existing verification means | `kane:investigator` (main does it directly if 2–3 files) |
-| ③ Design | Per-mode deliverables | `kane:designer` |
+| ② Investigate | Entry point·call path·related files (max 5)·duplicate implementations·consumers·existing verification means | `code-buddy:investigator` (main does it directly if 2–3 files) |
+| ③ Design | Per-mode deliverables | `code-buddy:designer` |
 | ④ Approve | Output the template below, then **stop and wait** | main |
 | ⑤ Implement | Right after approval, open the gate with `design on 240` and implement only the approved scope | main |
-| ⑥ Verify | Run the approved verification plan | `kane:verifier` (separate lane) |
+| ⑥ Verify | Run the approved verification plan | `code-buddy:verifier` (separate lane) |
 | ⑦ Done | Completion report, then `design off` | main |
 
 Classification: make something broken work = bug-fix · make something working behave differently (including formulas) = feature-change · build something new = feature-add.
@@ -66,5 +66,5 @@ Write the report in the user's language.
 If verification wasn't run, don't write "done". Commit·push·PR do not come with the completion report — get each approved separately.
 
 ## 4. Gate rules
-- The gate opens at only two points: right after ④ approval (Claude opens it and the user allows it in the confirmation prompt), or when the user runs `/kane:design on [minutes]`.
+- The gate opens at only two points: right after ④ approval (Claude opens it and the user allows it in the confirmation prompt), or when the user runs `/code-buddy:design on [minutes]`.
 - Even if opened via bypass, still record the one-line ① classification before working. Run `design off` when finished.

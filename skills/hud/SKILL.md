@@ -1,11 +1,11 @@
 ---
 name: hud
-description: kane HUD statusline — turns on/off a two-line statusline (branch / model · 5h·daily·weekly usage · session time · context %). User-run only.
+description: code-buddy HUD statusline — turns on/off a two-line statusline (branch / model · 5h·daily·weekly usage · session time · context %). User-run only.
 argument-hint: "on | off | status"
 disable-model-invocation: true
 ---
 
-# /kane:hud
+# /code-buddy:hud
 
 Arguments: `$ARGUMENTS`
 

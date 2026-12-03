@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Never Block on the Human
 
-In kane this principle is opt-in: apply it only to a task where the user explicitly said to proceed without asking (never-block, "묻지 말고 진행"). Otherwise the kane approval gate in `rules/RULES.md` applies. What still stops is the "always pause" list in `poteto-mode` Autonomy.
+In code-buddy this principle is opt-in: apply it only to a task where the user explicitly said to proceed without asking (never-block, "묻지 말고 진행"). Otherwise the code-buddy approval gate in `rules/RULES.md` applies. What still stops is the "always pause" list in `poteto-mode` Autonomy.
 
 The human supervises asynchronously. Agents must stay unblocked. Make reasonable decisions, proceed, and let the human course-correct after the fact. Since code changes are reversible and reviewable, a wrong decision usually costs less than blocking.
 

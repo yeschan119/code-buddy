@@ -1,4 +1,4 @@
-"""Open/close kane timed gates — usage: gate.py <design|danger|testfile> <on [minutes] | off | status>"""
+"""Open/close code-buddy timed gates — usage: gate.py <design|danger|testfile> <on [minutes] | off | status>"""
 import sys
 import time
 
@@ -18,7 +18,7 @@ def open_gate(gate_name, project_dir, minutes):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"{expiry}\n")
     print(f"🔓 {GATE_LABELS[gate_name]} open for {minutes} min (expires {time.strftime('%H:%M', time.localtime(expiry))})"
-          f" — when done, /kane:{gate_name} off")
+          f" — when done, /code-buddy:{gate_name} off")
 
 
 def close_gate(gate_name, project_dir):

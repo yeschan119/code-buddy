@@ -4,7 +4,7 @@ description: Use to inspect a branch's or PR's changes before merge. Reads the m
 argument-hint: "[branch | PR number] [base branch]"
 ---
 
-# /kane:review — change review (read-only)
+# /code-buddy:review — change review (read-only)
 
 Arguments: `$ARGUMENTS`
 
@@ -14,7 +14,7 @@ Arguments: `$ARGUMENTS`
 - Set the baseline with `MB=$(git merge-base <base> <branch>)` and look only at `git diff $MB..<branch>`. Do not change the checkout.
 
 ## 2. Inspect
-Pass `{branch, base, MB, changed file list, commit log, original request}` to the `kane:reviewer` agent.
+Pass `{branch, base, MB, changed file list, commit log, original request}` to the `code-buddy:reviewer` agent.
 If the change is small (3 files or fewer), main reviews it directly by the same criteria.
 
 ## 3. Report

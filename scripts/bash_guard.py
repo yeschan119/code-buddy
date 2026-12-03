@@ -102,7 +102,7 @@ def find_confirm(segment):
         return "DB migration"
     if verb.endswith("gate.py") or (len(tokens) > 1 and tokens[1].endswith("gate.py")):
         if "on" in tokens:
-            return "opening a kane gate — the user must confirm this themselves"
+            return "opening a code-buddy gate — the user must confirm this themselves"
     return None
 
 
@@ -160,12 +160,12 @@ def main():
         if DESTRUCTIVE_SQL.search(command):
             dangers.append("DROP/TRUNCATE SQL")
         if dangers:
-            emit_decision("deny", f"[kane] Irreversible command blocked by default: {', '.join(dangers)}. Explain the impact and "
-                                  "recovery to the user, and run it only after the user opens /kane:danger on [minutes].")
+            emit_decision("deny", f"[code-buddy] Irreversible command blocked by default: {', '.join(dangers)}. Explain the impact and "
+                                  "recovery to the user, and run it only after the user opens /code-buddy:danger on [minutes].")
             return
 
     if any(is_pr_create_without_base(s["tokens"]) for s in segments):
-        emit_decision("deny", "[kane] gh pr create has no --base. Without it the PR targets the default branch — specify the base.")
+        emit_decision("deny", "[code-buddy] gh pr create has no --base. Without it the PR targets the default branch — specify the base.")
         return
 
     if not is_gate_open("testfile", project_dir):
@@ -175,13 +175,13 @@ def main():
                 test_files += find_test_files_entering_commit(segment["tokens"], project_dir)
         if test_files:
             listed = ", ".join(sorted(set(test_files))[:10])
-            emit_decision("deny", f"[kane] Test files are entering the commit: {listed}. Leave verification scripts you weren't asked for "
-                                  "out of the commit; if one is truly needed, report why and the user opens /kane:testfile on.")
+            emit_decision("deny", f"[code-buddy] Test files are entering the commit: {listed}. Leave verification scripts you weren't asked for "
+                                  "out of the commit; if one is truly needed, report why and the user opens /code-buddy:testfile on.")
             return
 
     confirms = [c for c in (find_confirm(s) for s in segments) if c]
     if confirms:
-        emit_decision("ask", f"[kane] Outward-facing or hard-to-undo command: {', '.join(dict.fromkeys(confirms))}")
+        emit_decision("ask", f"[code-buddy] Outward-facing or hard-to-undo command: {', '.join(dict.fromkeys(confirms))}")
 
 
 if __name__ == "__main__":

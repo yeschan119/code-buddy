@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Closely inspects branch·PR changes along four axes — intent·quality·layer contract·data — and returns graded findings. Called from /kane:review. Read-only.
+description: Closely inspects branch·PR changes along four axes — intent·quality·layer contract·data — and returns graded findings. Called from /code-buddy:review. Read-only.
 tools: Read, Grep, Glob, Bash
 ---
 

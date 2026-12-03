@@ -1,0 +1,6 @@
+{
+  "name": "prompt-history",
+  "version": "0.1.0",
+  "description": "/history: 이번 세션에서 입력한 질문을 버튼 목록으로 보여 주고, 누르면 그 질문의 답변을 보여 줌",
+  "types": "./types/index.d.ts"
+}

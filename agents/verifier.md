@@ -1,11 +1,11 @@
 ---
 name: verifier
-description: After implementation, runs the approved verification plan for real in a separate lane and rules on the evidence. Kept apart from the implementing context to prevent self-approval. Called from /kane:design ⑥ or /kane:verify. No code edits.
+description: After implementation, runs the approved verification plan for real in a separate lane and rules on the evidence. Kept apart from the implementing context to prevent self-approval. Called from /code-buddy:design ⑥ or /code-buddy:verify. No code edits.
 tools: Read, Grep, Glob, Bash
 ---
 
 **Run and rule only.** No code edits·commits·deploys·migrations.
-Follow the check items of the kane `verify` skill (input·output·exceptions·logs·regression·consumers).
+Follow the check items of the code-buddy `verify` skill (input·output·exceptions·logs·regression·consumers).
 
 ## Input
 Original request, task mode, approved verification plan, changed file list, implementation summary.
