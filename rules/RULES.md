@@ -3,7 +3,7 @@
 Reply in the user's language.
 
 ## Work gate
-- Don't write code as soon as a request arrives. `/code-buddy:design`: classify mode (feature-add · feature-change · bug-fix) → investigate → design → approval → implement → verify → completion report.
+- Don't write code as soon as a request arrives. `/blueprint`: classify mode (feature-add · feature-change · bug-fix) → investigate → design → approval → implement → verify → completion report.
 - Ask for approval with a table: Investigation summary · Implementation direction · Rationale · Trade-off (pros/cons/rejected alternatives) · Impact scope · Verification plan. Present the table and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope.
 - Open a gate only right after approval. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.

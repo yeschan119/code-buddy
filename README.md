@@ -1,6 +1,6 @@
-# code-buddy
+# Code Buddy
 
-> A Claude Code harness: design-approval gate, destructive-command guard, verification & review workflow, and lesson memory — plus pstack's engineering skills, playbooks and principles, run behind the same approval gate.
+> A Claude Code Plugin: design-approval gate, destructive-command guard, verification & review workflow, and lesson memory
 
 Install it once and every repo gets the same development rules and safety rails. Unlike feature-heavy orchestration plugins, it keeps only what you actually use every day — **DRY · KISS · YAGNI**.
 
@@ -49,7 +49,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 |---|---|---|
 | Rules | `rules/RULES.md` | Work gates, DRY·KISS·YAGNI, verification & done criteria, git & risky operations, reporting, reply language (the user's). Injected at session start |
 | | `rules/STYLE.md` | Detailed naming, structure, exception and logging standards. Not injected; read by designer and reviewer |
-| Skills | `/code-buddy:design` | Mode classification → investigation → design → **approval gate** → implementation → verification → completion report. `on/off/status` controls the gate |
+| Skills | `/blueprint` | Mode classification → investigation → design → **approval gate** → implementation → verification → completion report. `on/off/status` controls the gate |
 | | `/code-buddy:verify` | Checks input, output, exceptions, logs and regressions with execution evidence and returns PASS / FAIL / INCOMPLETE |
 | | `/code-buddy:review` | Inspects branch/PR changes for intent, quality, layering and data; verdict based on net change (read-only) |
 | | `/code-buddy:learn` | Accumulates user corrections in `.claude/lessons.md`. Auto-injected in the next session |
@@ -66,7 +66,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 ## How it works
 
-**Design gate** — locked by default. Claude follows the `/code-buddy:design` procedure, shows a design, gets approval, then opens the gate. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:design on 30` and lock it again with `/code-buddy:design off` when done.
+**Design gate** — locked by default. Claude follows the `/blueprint` procedure, shows a design, gets approval, then opens the gate. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/blueprint on 30` and lock it again with `/blueprint off` when done.
 
 **Block vs. confirm**
 

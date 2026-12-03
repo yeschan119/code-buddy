@@ -1,6 +1,6 @@
 ---
 name: investigator
-description: Dev task stage-1 investigation — pins down, with evidence, the entry point·call path·related files·duplicate implementations·consumers·existing verification means the request touches. Called from /code-buddy:design ②. Read-only.
+description: Dev task stage-1 investigation — pins down, with evidence, the entry point·call path·related files·duplicate implementations·consumers·existing verification means the request touches. Called from /blueprint ②. Read-only.
 tools: Read, Grep, Glob, Bash
 ---
 

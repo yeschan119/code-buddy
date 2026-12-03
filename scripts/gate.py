@@ -7,6 +7,8 @@ from common import gate_file, read_gate_expiry, resolve_project_dir
 GATE_LABELS = {"design": "Design approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate"}
 # Irreversible commands and test commits open briefly; the design bypass opens for a working session.
 DEFAULT_MINUTES = {"design": 30, "danger": 15, "testfile": 15}
+# Slash command that operates each gate (the design gate is run by /blueprint; /design is a Claude Code built-in).
+GATE_COMMANDS = {"design": "blueprint", "danger": "danger", "testfile": "testfile"}
 MAX_MINUTES = 480
 
 
@@ -18,7 +20,7 @@ def open_gate(gate_name, project_dir, minutes):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"{expiry}\n")
     print(f"🔓 {GATE_LABELS[gate_name]} open for {minutes} min (expires {time.strftime('%H:%M', time.localtime(expiry))})"
-          f" — when done, /code-buddy:{gate_name} off")
+          f" — when done, /{GATE_COMMANDS[gate_name]} off")
 
 
 def close_gate(gate_name, project_dir):

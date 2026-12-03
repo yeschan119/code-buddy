@@ -1,6 +1,6 @@
 ---
 name: verifier
-description: After implementation, runs the approved verification plan for real in a separate lane and rules on the evidence. Kept apart from the implementing context to prevent self-approval. Called from /code-buddy:design ⑥ or /code-buddy:verify. No code edits.
+description: After implementation, runs the approved verification plan for real in a separate lane and rules on the evidence. Kept apart from the implementing context to prevent self-approval. Called from /blueprint ⑥ or /code-buddy:verify. No code edits.
 tools: Read, Grep, Glob, Bash
 ---
 

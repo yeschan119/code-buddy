@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Dev task stage-3 design — takes the investigation result and produces a per-mode (feature-add·feature-change·bug-fix) design and the approval gate summary. Called from /code-buddy:design ③. Read-only; does not implement.
+description: Dev task stage-3 design — takes the investigation result and produces a per-mode (feature-add·feature-change·bug-fix) design and the approval gate summary. Called from /blueprint ③. Read-only; does not implement.
 tools: Read, Grep, Glob, Bash
 ---
 

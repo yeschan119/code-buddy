@@ -1,10 +1,10 @@
 ---
-name: design
+name: blueprint
 description: Use before writing code when a request changes code (feature-add, feature-change, bug-fix). Triggers — "add", "build", "change", "fix", "doesn't work", "error", "bug", "implement" / "추가해", "만들어", "수정해", "바꿔", "고쳐", "안 돼", "에러 나", "버그", "구현해". Classify mode → investigate → design → approval gate → implement → verify → completion report. Also return to this procedure when a code-buddy hook blocks an edit. Arguments on/off/status operate the design gate.
 argument-hint: "<task request> | on [minutes] | off | status"
 ---
 
-# /code-buddy:design — implement after design approval
+# /blueprint — implement after design approval
 
 Arguments: `$ARGUMENTS`
 
@@ -66,5 +66,5 @@ Write the report in the user's language.
 If verification wasn't run, don't write "done". Commit·push·PR do not come with the completion report — get each approved separately.
 
 ## 4. Gate rules
-- The gate opens at only two points: right after ④ approval (Claude opens it and the user allows it in the confirmation prompt), or when the user runs `/code-buddy:design on [minutes]`.
+- The gate opens at only two points: right after ④ approval (Claude opens it and the user allows it in the confirmation prompt), or when the user runs `/blueprint on [minutes]`.
 - Even if opened via bypass, still record the one-line ① classification before working. Run `design off` when finished.
