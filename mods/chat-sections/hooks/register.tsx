@@ -11,6 +11,7 @@ const KEEP = 300
 
 const entries = atom({ plugin: 'chat-sections', key: 'entries' } as const, [], { shape: 'entry-2' })
 const compact = atom({ plugin: 'chat-sections', key: 'isCompact' } as const, true)
+const hidden = atom({ plugin: 'chat-sections', key: 'isHidden' } as const, false)
 
 // 화면 그리기용 메모리 캐시: 도구 행을 그릴 때 저장소를 읽지 않도록 함
 let isCompact = true
@@ -57,10 +58,28 @@ function describe(tool: string, input: any): { summary: string; detail: string[]
   }
 }
 
+const TITLES = { [RUN_PANE]: '⚙ 실행 과정', [EDIT_PANE]: '✎ 코드 수정' } as const
+
 async function openPanes($: Engine) {
-  await $.ui.open({ id: RUN_PANE, title: '⚙ 실행 과정' })
-  await $.ui.open({ id: EDIT_PANE, title: '✎ 코드 수정' })
+  await $.ui.open({ id: RUN_PANE, title: TITLES[RUN_PANE] })
+  await $.ui.open({ id: EDIT_PANE, title: TITLES[EDIT_PANE] })
 }
+
+async function closePanes($: Engine) {
+  await $.ui.close({ id: RUN_PANE })
+  await $.ui.close({ id: EDIT_PANE })
+}
+
+// 패널을 열고 키보드 포커스를 그 패널로 옮김 (Esc 로 입력창 복귀)
+async function focusPane($: Engine, id: keyof typeof TITLES) {
+  await openPanes($)
+  const opened = await $.ui.open({ id, title: TITLES[id], focus: true })
+  return opened.isPlaced
+    ? `${TITLES[id]} 패널로 이동했습니다. Esc 로 입력창에 돌아옵니다.`
+    : `${TITLES[id]} 패널을 아직 그리지 못했습니다: ${opened.reason}`
+}
+
+const USAGE = '/sections [show | hide | run | edit | on | off]'
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -72,9 +91,10 @@ export const register: Register = on => {
     }
     await $.command.register({
       name: 'sections',
-      description: '실행 과정·코드 수정 패널 열기 (/sections off: 대화창에 도구 출력 다시 표시, on: 숨김)',
+      description:
+        '실행 과정·코드 수정 패널 (show: 열기, hide: 닫고 자동으로 열지 않음, run/edit: 그 패널로 이동, on/off: 대화창 도구 출력 접기/표시)',
     })
-    void openPanes($)
+    if (!(await read($, hidden))) void openPanes($)
     return next(e)
   })
 
@@ -85,8 +105,21 @@ export const register: Register = on => {
       await update($, compact, () => isCompact)
       return { text: arg === 'on' ? '대화창에서 도구 출력을 한 줄로 접습니다.' : '대화창에 도구 출력을 원래대로 표시합니다.' }
     }
-    await openPanes($)
-    return { text: '실행 과정 / 코드 수정 패널을 열었습니다. ctrl+x 로 탭 전환, Esc 로 닫기.' }
+    if (arg === 'hide') {
+      await update($, hidden, () => true)
+      await closePanes($)
+      return { text: '패널을 닫았습니다. 다음 세션에도 자동으로 열지 않습니다. 다시 보려면 /sections show' }
+    }
+    if (arg === 'run' || arg === 'edit') {
+      await update($, hidden, () => false)
+      return { text: await focusPane($, arg === 'run' ? RUN_PANE : EDIT_PANE) }
+    }
+    if (arg === '' || arg === 'show') {
+      await update($, hidden, () => false)
+      await openPanes($)
+      return { text: '실행 과정 / 코드 수정 패널을 열었습니다. 패널로 이동: /sections run 또는 /sections edit' }
+    }
+    return { text: `알 수 없는 인자: ${arg}. 사용법: ${USAGE}` }
   })
 
   on('tool.call', async ($, e, next) => {

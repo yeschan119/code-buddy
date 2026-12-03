@@ -38,7 +38,7 @@ Two interface mods ship as separate plugins in the same marketplace (their state
 
 | Command | Plugin | What it does |
 |---|---|---|
-| `/sections` | `chat-sections` | Keeps only questions and answers in the chat; tool runs and code edits move to their own panels |
+| `/sections` | `chat-sections` | Keeps only questions and answers in the chat; tool runs and code edits move to their own panels. `show` · `hide` (close and stop auto-opening) · `run` / `edit` (move focus to that panel, Esc returns) · `on` / `off` (fold / show tool output in chat) |
 | `/history` | `prompt-history` | Lists this session's prompts as buttons; pressing one shows that prompt's answer |
 
 Mods run as your user with no sandbox. Check them with `claude plugin validate mods/<name>` before changing them.

@@ -14,6 +14,7 @@ declare module 'claude-code' {
     'chat-sections': {
       entries: Shaped<Entry[]>
       isCompact: boolean
+      isHidden: boolean
     }
   }
 }

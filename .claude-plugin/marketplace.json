@@ -16,7 +16,7 @@
       "name": "chat-sections",
       "source": "./mods/chat-sections",
       "description": "/sections: 대화창에는 질문·답변만 남기고, 실행 과정과 코드 수정은 각자의 패널로 분리 (mod)",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "productivity"
     },
     {
