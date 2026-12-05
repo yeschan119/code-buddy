@@ -89,8 +89,25 @@ These win over any manual, skill, or `rules/WORKER.md` step that commits, pushes
 
 ## Writing the reply
 - Short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, guess). Never hand the human a check you could run.
-- Report changes · verification (commands and outcomes) · remaining risks. Comparisons: a table plus a one-sentence verdict. When a decision is the user's, ask with 2–4 options.
+- Comparisons: a table plus a one-sentence verdict. When a decision is the user's, ask with 2–4 options.
 - When corrected, record it in `.claude/lessons.md` with `/code-buddy:learn-from-session`.
+
+### Completion report
+When a task that changed code or config ends, report with this table in the user's language. Skip it for read-only investigation, chat, and progress updates.
+
+```
+### Done — <one-line result>
+| Item | Content |
+|---|---|
+| Manual | the manual you followed |
+| Changed files | each file with a one-line summary |
+| Verification | commands run → results, verdict (PASS · FAIL · INCOMPLETE), what couldn't run and why |
+| Impact scope | other callers · API · data · user-facing effects |
+| Remaining risks | if none, "no known remaining risks" |
+```
+
+- If verification did not run, title it "Unverified" instead of "Done".
+- Put the manual's own **Reply:** items (root cause, baseline vs. result, …) below the table. Ask for commit, push, or PR approval separately, after the table.
 
 ## Manuals
 Match the task to a manual and open `manuals/<name>.md`. Copy its steps into the todo list first. Name the matched manual on the first line of your reply. Large, cross-cutting, or unattended work, or a task none fits, routes to **plan-large-change**.
