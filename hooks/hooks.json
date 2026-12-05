@@ -1,5 +1,5 @@
 {
-  "description": "code-buddy: injects dev rules, blocks dangerous commands and test-file commits, blocks code edits before approval",
+  "description": "code-buddy: injects dev rules, reminds Claude to name a playbook per request, blocks dangerous commands and test-file commits, blocks code edits before approval",
   "hooks": {
     "SessionStart": [
       {
@@ -34,6 +34,17 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/design_gate.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/prompt_reminder.py\"",
             "timeout": 5
           }
         ]

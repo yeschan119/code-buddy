@@ -93,7 +93,7 @@ These win over any playbook, skill, or `rules/WORKER.md` step that commits, push
 - When corrected, record it in `.claude/lessons.md` with `/code-buddy:learn-from-session`.
 
 ## Playbooks
-Match the task to a playbook and open `playbooks/<name>.md`. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task none fits, routes to **plan-large-change**.
+Match the task to a playbook and open `playbooks/<name>.md`. Copy its steps into the todo list first. Name the matched playbook on the first line of your reply. Large, cross-cutting, or unattended work, or a task none fits, routes to **plan-large-change**.
 
 | Playbook | For |
 |---|---|
