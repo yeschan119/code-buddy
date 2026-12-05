@@ -79,7 +79,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
-**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo.
+**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/blueprint on run` keeps the design gate open with no expiry until `/blueprint off` (design gate only).
 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 

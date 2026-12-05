@@ -9,7 +9,7 @@ argument-hint: "<task request> | on [minutes] | off | status"
 Arguments: `$ARGUMENTS`
 
 ## 0. Parse arguments
-- If the first token is `on`·`off`·`status` followed by nothing but a number, it is a **gate operation**. Run `design <on [minutes]|off|status>` with the gate command from the session context and relay only its output. Do not chain it with other commands via `&&`.
+- If the first token is `on`·`off`·`status` followed by nothing but a number or `run`, it is a **gate operation**. Run `design <on [minutes|run]|off|status>` with the gate command from the session context and relay only its output. Do not chain it with other commands via `&&`.
 - Otherwise it is a **task request**. Follow the procedure below. With no arguments, show only the mode table and usage, then wait for a request.
 
 ## 1. Procedure

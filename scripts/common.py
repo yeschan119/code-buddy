@@ -1,6 +1,7 @@
 """Shared utilities for code-buddy hooks — reading the payload, gate state, emitting hook decisions."""
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -9,6 +10,8 @@ from pathlib import Path
 
 # Gate state lives in the user's home, not the project — so it never dirties the repo or slips into a commit.
 GATE_ROOT = Path.home() / ".claude" / "code-buddy" / "gates"
+# Gate file content for a gate that stays open until `off` (autonomous runs have no fixed length).
+RUN_MODE = "run"
 
 
 def read_payload():
@@ -40,8 +43,15 @@ def gate_file(gate_name, project_dir):
 
 def read_gate_expiry(gate_name, project_dir):
     try:
-        return int(gate_file(gate_name, project_dir).read_text().strip())
-    except (OSError, ValueError):
+        content = gate_file(gate_name, project_dir).read_text().strip()
+    except OSError:
+        return 0
+    if content == RUN_MODE:
+        # Run mode is design-only, even if someone writes "run" into a danger/testfile gate by hand.
+        return math.inf if gate_name == "design" else 0
+    try:
+        return int(content)
+    except ValueError:
         return 0
 
 
