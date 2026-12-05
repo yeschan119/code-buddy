@@ -35,7 +35,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 ### 5. Verification plan  — numbered, only commands that exist in the repo
 ### 6. Decision needed    — checkbox list; recommended option marked
 ```
-1. Give every section its own `###` heading; no bare divider lines.
+1. Give every section its own `###` heading, and put a divider line (`---`) between sections. Never use a divider in place of a heading.
 2. Lists are numbered or bulleted. Never pack a list into one table cell with `<br>`.
 3. Code, commands, and file contents go in code blocks.
 4. Bold the label of each item so it stands apart from its content.
