@@ -24,8 +24,8 @@ def build_context(project_dir):
     parts = [
         "[code-buddy] Apply the rules below for this entire session.",
         rules,
-        f"Gate command: {gate_command} <design|danger|testfile> <on [minutes]|off|status>",
-        f"Rules folder (RULES.md, STYLE.md; pass to subagents): {PLUGIN_ROOT / 'rules'}",
+        f"Gate command: {gate_command} <design|danger|testfile> <on [minutes]|on run (design only)|off|status>",
+        f"code-buddy root (playbooks/, skills/, rules/ incl. WORKER.md; pass to subagents): {PLUGIN_ROOT}",
     ]
     lessons = read_recent_lessons(project_dir)
     if lessons:

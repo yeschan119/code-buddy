@@ -8,8 +8,9 @@ from common import RUN_MODE, gate_file, read_gate_expiry, resolve_project_dir
 GATE_LABELS = {"design": "Design approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate"}
 # Irreversible commands and test commits open briefly; the design bypass opens for a working session.
 DEFAULT_MINUTES = {"design": 30, "danger": 15, "testfile": 15}
-# Slash command that operates each gate (the design gate is run by /blueprint; /design is a Claude Code built-in).
-GATE_COMMANDS = {"design": "blueprint", "danger": "danger", "testfile": "testfile"}
+# Slash command that operates each gate.
+GATE_COMMANDS = {"design": "code-buddy:unlock-code-edit", "danger": "code-buddy:unlock-danger-commands",
+                 "testfile": "code-buddy:unlock-test-commit"}
 MAX_MINUTES = 480
 
 

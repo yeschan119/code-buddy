@@ -1,12 +1,21 @@
 {
   "name": "code-buddy",
-  "version": "0.1.7",
-  "description": "DRY · KISS · YAGNI dev harness — design-approval gate, dangerous-command guard, verification & review workflow, lesson memory, plus pstack's engineering skills behind the same gate",
+  "version": "0.2.0",
+  "description": "One dev harness: always-on rules with playbooks and principles, a design-approval gate, dangerous-command guard, approval-first git, and lesson memory",
   "author": {
     "name": "yeschan119"
   },
   "homepage": "https://github.com/yeschan119/code-buddy",
   "repository": "https://github.com/yeschan119/code-buddy",
   "license": "MIT",
-  "keywords": ["code-buddy", "dry", "kiss", "yagni", "workflow", "safety", "guard", "review", "verification"]
+  "keywords": [
+    "code-buddy",
+    "workflow",
+    "playbooks",
+    "principles",
+    "safety",
+    "guard",
+    "approval",
+    "verification"
+  ]
 }

@@ -58,8 +58,8 @@ def main():
     if not blocked:
         return
     emit_decision("deny", "[code-buddy] Code edit blocked before approval: " + ", ".join(blocked[:MAX_LISTED_PATHS]) + ". "
-                  "First follow the /blueprint procedure (classify mode → investigate → design → approval gate) and get user approval. "
-                  "For a simple fix, the user opens it with /blueprint on [minutes]. Claude does not open the gate on its own.")
+                  "First follow the work gate in rules/RULES.md (match a playbook → investigate → design → approval table) and get user approval. "
+                  "For a simple fix, the user opens it with /code-buddy:unlock-code-edit on [minutes]. Claude does not open the gate on its own.")
 
 
 if __name__ == "__main__":

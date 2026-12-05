@@ -17,8 +17,8 @@ code-buddy skills use Cursor names. In Claude Code, read this file once per sess
 | Cursor | Claude Code |
 | --- | --- |
 | `subagent_type: generalPurpose` | `subagent_type: "general-purpose"` |
-| `poteto-agent`, `comment-sicko` | `code-buddy:poteto-agent`, `code-buddy:comment-sicko` |
-| The `model:` line in `poteto-agent`'s file | It holds a Cursor slug. Pass `model` and `effort` on every `Agent` call that spawns `code-buddy:poteto-agent`, mapped with the Models table, so that slug never reaches the API. |
+| `delegate-worker`, `comment-hunter` | `code-buddy:delegate-worker`, `code-buddy:comment-hunter` |
+| The `model:` line in `delegate-worker`'s file | It holds a Cursor slug. Pass `model` and `effort` on every `Agent` call that spawns `code-buddy:delegate-worker`, mapped with the Models table, so that slug never reaches the API. |
 | `readonly: true` | `subagent_type: "Explore"`. It keeps `Bash`, so the brief also says "do not edit files", and you check `git status` afterward. |
 | `readonly: false` | `general-purpose`. It keeps the session's MCP servers. |
 | `environment: "cloud"` | `isolation: "worktree"`. Name the branch or commit the worker checks out. |
@@ -40,7 +40,7 @@ code-buddy skills use Cursor names. In Claude Code, read this file once per sess
 
 ## setup-models
 
-Claude Code loads every `.md` file in `~/.claude/rules/` into each new session, so `setup-models` writes its rule there. Follow its steps with these changes:
+Claude Code loads every `.md` file in `~/.claude/rules/` into each new session, so `assign-agent-models` writes its rule there. Follow its steps with these changes:
 
 - Detect. The detected models are the `model` values that the `Agent` tool schema lists, each with an effort from its `effort` values. Write a real model as `<model> <effort>`, such as `opus xhigh`. The effort is the last token, so the budget step works as written.
 - Defaults. Map each default slug with the rows above: `claude-opus-5-5-xhigh-fast` is `opus xhigh`, `claude-opus-5-5-high-fast` is `opus high`, `claude-fable-5-2-high` is `fable high`, and `gemini-4-neon-xhigh` is `inherit-parent`.

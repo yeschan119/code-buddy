@@ -22,8 +22,8 @@ SOFTWARE.
 
 ---
 
-Portions of this plugin (the pstack-derived skills, agents/poteto-agent.md,
-agents/comment-sicko.md and docs/) come from pstack
+Portions of this plugin (the pstack-derived skills, agents/delegate-worker.md,
+agents/comment-hunter.md, playbooks/, rules/WORKER.md and docs/) come from pstack
 (https://github.com/cursor/plugins/tree/main/pstack) under the following license:
 
 MIT License

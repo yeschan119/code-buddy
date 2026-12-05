@@ -8,8 +8,8 @@
     {
       "name": "code-buddy",
       "source": "./",
-      "description": "Design-approval gate, dangerous-command guard, verification & review workflow, lesson memory, pstack engineering skills",
-      "version": "0.1.7",
+      "description": "Always-on rules with playbooks and principles, design-approval gate, dangerous-command guard, approval-first git, lesson memory",
+      "version": "0.2.0",
       "category": "development"
     },
     {
