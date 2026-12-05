@@ -53,8 +53,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | Manuals | `manuals/*.md` | 22 step lists matched to the request (fix-bug-with-evidence, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
 | Skills | `/code-buddy:unlock-code-edit` | Opens/locks the design approval gate: `on [minutes|run]` · `off` · `status` |
 | | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
-| | `/code-buddy:unlock-danger-commands` | Turns the dangerous-command gate on/off (user only) |
-| | `/code-buddy:unlock-test-commit` | Turns the test-file commit gate on/off (user only) |
+| | `/code-buddy:unlock-risky-gate` | Turns the dangerous-command gate (`danger`) or the test-file commit gate (`testfile`) on/off (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
 | | 58 more | Engineering skills and 24 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
@@ -72,8 +71,8 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 | Level | Command | How to allow |
 |---|---|---|
-| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, branch/tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:unlock-danger-commands on [min]` |
-| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/code-buddy:unlock-test-commit on [min]` |
+| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, branch/tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:unlock-risky-gate danger on [min]` |
+| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/code-buddy:unlock-risky-gate testfile on [min]` |
 | Block | `gh pr create` without `--base` | Specify `--base` |
 | Confirm | `git commit/push/merge/rebase/reset/switch/checkout/pull…`, `gh pr create/merge`, `docker up/down…`, `rm`, `chmod`, `sudo`, package installs, migrations | Approve in the confirmation prompt |
 
