@@ -1,5 +1,5 @@
 {
-  "description": "code-buddy: injects dev rules, reminds Claude to name a playbook per request, blocks dangerous commands and test-file commits, blocks code edits before approval",
+  "description": "code-buddy: injects dev rules, reminds Claude to name a manual per request, blocks dangerous commands and test-file commits, blocks code edits before approval",
   "hooks": {
     "SessionStart": [
       {

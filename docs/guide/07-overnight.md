@@ -32,12 +32,12 @@ Walk through what each line buys you:
 - "done means..." turns the goal into checks every iteration can run.
 - "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
 - "never-block, don't ask me before committing" is your approval for this task, commits and PR included, so the agent skips the approval table and the commit prompts. It still stops before anything irreversible, such as a deploy, a force-push to a shared branch, or deleting data.
-- `/loop` is Cursor's built-in wake mechanism, not a code-buddy skill. The [run-until-done playbook](../../playbooks/run-until-done.md) uses it to re-check the finish condition on events or a heartbeat.
+- `/loop` is Cursor's built-in wake mechanism, not a code-buddy skill. The [run-until-done manual](../../manuals/run-until-done.md) uses it to re-check the finish condition on events or a heartbeat.
 - The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
 
 Because you'll review this work after stepping away, the rules route it through [`/plan-large-change`](../../skills/plan-large-change/SKILL.md), which designs the run's phases before any code and wires in the decision log.
 
-To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart Cursor. The [pause-work-safely playbook](../../playbooks/pause-work-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the [resume-prior-work playbook](../../playbooks/resume-prior-work.md). Saying "keep going" never triggers a pause.
+To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart Cursor. The [pause-work-safely manual](../../manuals/pause-work-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the [resume-prior-work manual](../../manuals/resume-prior-work.md). Saying "keep going" never triggers a pause.
 
 ## What the loop does all night
 
@@ -71,21 +71,21 @@ For a quick status instead of an audit, run [`/catch-me-up`](../../skills/catch-
 
 ## When the night holds a queue, not a task
 
-The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two playbooks and one skill scale the same trust up.
+The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two manuals and one skill scale the same trust up.
 
-[autopilot-merge](../../playbooks/autopilot-merge.md) runs a queue of independent PRs to merged. Each PR gets one owner agent that carries it from build through merge, and no owner merges on its own verdict. A swarm of fresh verifiers checks the owner's code-ready head. A later rebase or minor fix gets one fresh verifier, and only new behavior or a large new diff calls the full swarm again. Only a clean verdict on the patch that merges authorizes the merge:
+[autopilot-merge](../../manuals/autopilot-merge.md) runs a queue of independent PRs to merged. Each PR gets one owner agent that carries it from build through merge, and no owner merges on its own verdict. A swarm of fresh verifiers checks the owner's code-ready head. A later rebase or minor fix gets one fresh verifier, and only new behavior or a large new diff calls the full swarm again. Only a clean verdict on the patch that merges authorizes the merge:
 
 ```text
 full autopilot on this queue. each item is independent. i want them merged by morning.
 ```
 
-[autopilot-stack-prs](../../playbooks/autopilot-stack-prs.md) is autopilot-merge without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over autopilot-merge when you want your own eyes on the work before anything merges:
+[autopilot-stack-prs](../../manuals/autopilot-stack-prs.md) is autopilot-merge without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over autopilot-merge when you want your own eyes on the work before anything merges:
 
 ```text
 autopilot these five changes, but don't merge. i'll land them in the morning.
 ```
 
-A whole program, such as a migration across many packages, has no playbook of its own. The rules route large or cross-cutting work to [`/plan-large-change`](../../skills/plan-large-change/SKILL.md), which designs one rigorous run for it:
+A whole program, such as a migration across many packages, has no manual of its own. The rules route large or cross-cutting work to [`/plan-large-change`](../../skills/plan-large-change/SKILL.md), which designs one rigorous run for it:
 
 ```text
 migrate every package to the new store. own it until each one is converted and merged. i'll check in twice a day.
@@ -93,7 +93,7 @@ migrate every package to the new store. own it until each one is converted and m
 
 ## Run many projects in parallel
 
-A [Cursor Project](https://cursor.com/blog/projects) gives one coordinator agent a persistent thread. The coordinator doesn't write code. It directs subagents, which run in the cloud by default, so the work continues when your laptop is closed. The rules load in the coordinator's session like any other, so the subagents it spawns follow the playbooks. Each agent it starts reads [`WORKER.md`](../../rules/WORKER.md) first, so workers hold to the kickoff's bar, decide reversible calls instead of asking you, and commit, push, or open a PR only when the kickoff says you approved that step.
+A [Cursor Project](https://cursor.com/blog/projects) gives one coordinator agent a persistent thread. The coordinator doesn't write code. It directs subagents, which run in the cloud by default, so the work continues when your laptop is closed. The rules load in the coordinator's session like any other, so the subagents it spawns follow the manuals. Each agent it starts reads [`WORKER.md`](../../rules/WORKER.md) first, so workers hold to the kickoff's bar, decide reversible calls instead of asking you, and commit, push, or open a PR only when the kickoff says you approved that step.
 
 A few habits help:
 

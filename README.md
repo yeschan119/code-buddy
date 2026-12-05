@@ -47,26 +47,26 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 | Type | Name | What it does |
 |---|---|---|
-| Rules | `rules/RULES.md` | Always-on rules: non-negotiables, work gate (approval before code), autonomy, principle index, verification, git & risky operations, subagents, reply style, playbook index. Injected at session start |
+| Rules | `rules/RULES.md` | Always-on rules: non-negotiables, work gate (approval before code), autonomy, principle index, verification, git & risky operations, subagents, reply style, manual index. Injected at session start |
 | | `rules/WORKER.md` | Rules every subagent reads first (no questions, no commit/PR without the operator's approval) |
 | | `rules/STYLE.md` | Naming, exception and logging standards. Not injected; read when designing or reviewing |
-| Playbooks | `playbooks/*.md` | 22 step lists matched to the request (fix-bug-with-evidence, build-feature, …) — see [Playbooks](#playbooks-skills-and-principles) |
+| Manuals | `manuals/*.md` | 22 step lists matched to the request (fix-bug-with-evidence, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
 | Skills | `/code-buddy:unlock-code-edit` | Opens/locks the design approval gate: `on [minutes|run]` · `off` · `status` |
 | | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
 | | `/code-buddy:unlock-danger-commands` | Turns the dangerous-command gate on/off (user only) |
 | | `/code-buddy:unlock-test-commit` | Turns the test-file commit gate on/off (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | 58 more | Engineering skills and 24 principles — see [Playbooks, skills and principles](#playbooks-skills-and-principles) |
-| Agents | `delegate-worker` · `comment-hunter` | Playbook delegate (code, verification, helpers) · read-only comment reviewer |
+| | 58 more | Engineering skills and 24 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
-| | `prompt_reminder.py` | On each prompt (slash commands excluded), reminds Claude to pick a playbook and name it on the reply's first line. Claude-only context; the user is asked nothing |
+| | `prompt_reminder.py` | On each prompt (slash commands excluded), reminds Claude to pick a manual and name it on the reply's first line. Claude-only context; the user is asked nothing |
 | | `bash_guard.py` | Blocks irreversible commands and test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
 | | `design_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
 | Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:toggle-statusline` on/off |
 
 ## How it works
 
-**Design gate** — locked by default. Claude matches the request to a playbook, runs its read-only steps, shows the approval table, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:unlock-code-edit on 30` and lock it again with `/code-buddy:unlock-code-edit off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
+**Design gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows the approval table, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:unlock-code-edit on 30` and lock it again with `/code-buddy:unlock-code-edit off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
 
 **Block vs. confirm**
 
@@ -83,39 +83,39 @@ Decisions are based on where a command **appears**. Text like `rm -rf` inside a 
 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 
-## Playbooks, skills and principles
+## Manuals, skills and principles
 
-The playbooks, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `model-check-states` and `playbooks/scripts/watch-pr`.
+The manuals, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `model-check-states` and `manuals/scripts/watch-pr`.
 
-There is no mode to start: describe the task and Claude matches a playbook. Model roles: `/code-buddy:assign-agent-models` (writes `~/.claude/rules/code-buddy-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
+There is no mode to start: describe the task and Claude matches a manual. Model roles: `/code-buddy:assign-agent-models` (writes `~/.claude/rules/code-buddy-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
 
 <details>
-<summary>Playbooks</summary>
+<summary>Manuals</summary>
 
-| playbook | for |
+| manual | for |
 |---|---|
-| [answer-read-only](./playbooks/answer-read-only.md) | a read-only question. how does x work, why was y built this way, are we sure. |
-| [fix-bug-with-evidence](./playbooks/fix-bug-with-evidence.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
-| [fix-slowness](./playbooks/fix-slowness.md) | trace a measured slowness and improve it against a baseline. |
-| [improve-metric-loop](./playbooks/improve-metric-loop.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
-| [diagnose-live-symptom](./playbooks/diagnose-live-symptom.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
-| [diagnose-profile-artifact](./playbooks/diagnose-profile-artifact.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
-| [build-feature](./playbooks/build-feature.md) | new or changed behavior, built from a named data shape. |
-| [restructure-keep-behavior](./playbooks/restructure-keep-behavior.md) | a behavior-preserving change to structure or shape. |
-| [prototype-to-decide](./playbooks/prototype-to-decide.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
-| [match-ui-pixels](./playbooks/match-ui-pixels.md) | pixel-exact ui equivalence between two implementations. |
-| [write-skill](./playbooks/write-skill.md) | writing or editing a SKILL.md. |
-| [eval-prompt-change](./playbooks/eval-prompt-change.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [drive-pr-to-ready](./playbooks/drive-pr-to-ready.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [land-verified-stack](./playbooks/land-verified-stack.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
-| [run-until-done](./playbooks/run-until-done.md) | drive a long task to completion without stopping. |
-| [autopilot-merge](./playbooks/autopilot-merge.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
-| [autopilot-stack-prs](./playbooks/autopilot-stack-prs.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
-| [resume-prior-work](./playbooks/resume-prior-work.md) | resume or take over a prior agent's in-flight work. |
-| [pause-work-safely](./playbooks/pause-work-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
-| [plan-phases](./playbooks/plan-phases.md) | work that spans phases or stacked PRs. |
-| [prune-worktrees](./playbooks/prune-worktrees.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
-| [open-pr](./playbooks/open-pr.md) | open a pr under code-buddy's git rules: approved commits with detailed messages in your language, base and commit list shown first. invoked at the end of every other playbook. |
+| [answer-read-only](./manuals/answer-read-only.md) | a read-only question. how does x work, why was y built this way, are we sure. |
+| [fix-bug-with-evidence](./manuals/fix-bug-with-evidence.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
+| [fix-slowness](./manuals/fix-slowness.md) | trace a measured slowness and improve it against a baseline. |
+| [improve-metric-loop](./manuals/improve-metric-loop.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
+| [diagnose-live-symptom](./manuals/diagnose-live-symptom.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
+| [diagnose-profile-artifact](./manuals/diagnose-profile-artifact.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
+| [build-feature](./manuals/build-feature.md) | new or changed behavior, built from a named data shape. |
+| [restructure-keep-behavior](./manuals/restructure-keep-behavior.md) | a behavior-preserving change to structure or shape. |
+| [prototype-to-decide](./manuals/prototype-to-decide.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
+| [match-ui-pixels](./manuals/match-ui-pixels.md) | pixel-exact ui equivalence between two implementations. |
+| [write-skill](./manuals/write-skill.md) | writing or editing a SKILL.md. |
+| [eval-prompt-change](./manuals/eval-prompt-change.md) | test how a skill or prompt change affects agent behavior, blinded. |
+| [drive-pr-to-ready](./manuals/drive-pr-to-ready.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
+| [land-verified-stack](./manuals/land-verified-stack.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
+| [run-until-done](./manuals/run-until-done.md) | drive a long task to completion without stopping. |
+| [autopilot-merge](./manuals/autopilot-merge.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
+| [autopilot-stack-prs](./manuals/autopilot-stack-prs.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
+| [resume-prior-work](./manuals/resume-prior-work.md) | resume or take over a prior agent's in-flight work. |
+| [pause-work-safely](./manuals/pause-work-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
+| [plan-phases](./manuals/plan-phases.md) | work that spans phases or stacked PRs. |
+| [prune-worktrees](./manuals/prune-worktrees.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
+| [open-pr](./manuals/open-pr.md) | open a pr under code-buddy's git rules: approved commits with detailed messages in your language, base and commit list shown first. invoked at the end of every other manual. |
 
 </details>
 
@@ -124,7 +124,7 @@ There is no mode to start: describe the task and Claude matches a playbook. Mode
 
 | skill | use it when |
 |---|---|
-| [`/code-buddy:guide-code-buddy`](./skills/guide-code-buddy/SKILL.md) | you're new to code-buddy, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/guide-code-buddy`. |
+| [`/code-buddy:guide-code-buddy`](./skills/guide-code-buddy/SKILL.md) | you're new to code-buddy, or unsure which skill, manual, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/guide-code-buddy`. |
 | [`/code-buddy:restate-user-goal`](./skills/restate-user-goal/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `/restate-user-goal`. |
 | [`/code-buddy:deepen-task-prompt`](./skills/deepen-task-prompt/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `/deepen-task-prompt`. |
 | [`/code-buddy:name-the-concept`](./skills/name-the-concept/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `/name-the-concept`. |
@@ -148,7 +148,7 @@ There is no mode to start: describe the task and Claude matches a playbook. Mode
 | [`/code-buddy:benchmark-list`](./skills/benchmark-list/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
 | [`/code-buddy:purge-comments`](./skills/purge-comments/SKILL.md) | strip comments before review; spawns Comment Hunter, fixes accepted findings, offers encodings for claimed constraints. |
 | [`/code-buddy:apply-typescript-rules`](./skills/apply-typescript-rules/SKILL.md) | you're reading or editing typescript. grounds the strict-types principle in syntax. |
-| [`/code-buddy:plan-large-change`](./skills/plan-large-change/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
+| [`/code-buddy:plan-large-change`](./skills/plan-large-change/SKILL.md) | no bundled manual fits. designs a rigorous, auditable manual for the task. |
 | [`/code-buddy:log-decisions`](./skills/log-decisions/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
 | [`/code-buddy:create-app-verifier`](./skills/create-app-verifier/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
 | [`/code-buddy:sync-app-verifier`](./skills/sync-app-verifier/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
@@ -193,7 +193,7 @@ There is no mode to start: describe the task and Claude matches a playbook. Mode
 
 </details>
 
-Agents: `code-buddy:delegate-worker` (playbook delegate; reads `rules/RULES.md` and `rules/WORKER.md` first) · `code-buddy:comment-hunter` (read-only comment reviewer, used by `/code-buddy:purge-comments`).
+Agents: `code-buddy:delegate-worker` (delegate for manual steps; reads `rules/RULES.md` and `rules/WORKER.md` first) · `code-buddy:comment-hunter` (read-only comment reviewer, used by `/code-buddy:purge-comments`).
 
 ## Session cost
 
@@ -201,7 +201,7 @@ Agents: `code-buddy:delegate-worker` (playbook delegate; reads `rules/RULES.md` 
 |---|---|---|
 | Fixed per session | ~8,700 (estimate, 0.2.0 not re-measured) | Sum of the two rows below; before pstack was added, `claude -p` measured ~2,200 (27,283 → 29,463) |
 | └ Skill & agent list | ~5,600 | `claude --plugin-dir . plugin details code-buddy` (0.1.5; was ~1,060 before pstack) |
-| └ Rule injection (SessionStart) | ~2,700 (estimate from 10.7 KB) | Only `RULES.md` is injected (it now holds the playbook and principle index); agents read `STYLE.md` when needed. Grows by the size of `.claude/lessons.md` if present |
+| └ Rule injection (SessionStart) | ~2,700 (estimate from 10.7 KB) | Only `RULES.md` is injected (it now holds the manual and principle index); agents read `STYLE.md` when needed. Grows by the size of `.claude/lessons.md` if present |
 | Per invocation | 40 ~ 5,300 | Per skill/agent (see `plugin details`) |
 
 ## Release

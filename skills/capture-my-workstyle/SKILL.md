@@ -78,7 +78,7 @@ Use Cursor's built-in `create-skill` skill to author the skill. Placement:
 
 Apply the **remove-ai-tells** skill and `create-skill`'s writing guidelines to every line.
 
-Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a manual.
+Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a reference document.
 
 ### 6. Land it
 

@@ -1,8 +1,8 @@
 # How work flows
 
-There is no command to start code-buddy. A session-start hook loads [`rules/RULES.md`](../../rules/RULES.md) into every session, so you just say what you want. The agent matches one of twenty-two playbooks, copies that playbook's steps into the todo list, runs the read-only steps, and stops for your approval before it edits code. Then it calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+There is no command to start code-buddy. A session-start hook loads [`rules/RULES.md`](../../rules/RULES.md) into every session, so you just say what you want. The agent matches one of twenty-two manuals, copies that manual's steps into the todo list, runs the read-only steps, and stops for your approval before it edits code. Then it calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
 
-![A dispatcher pulls a switch lever to route robots on rail handcars toward lit gates, under a departure board listing the bug-fix, feature, and read-only playbooks.](./images/router.jpg)
+![A dispatcher pulls a switch lever to route robots on rail handcars toward lit gates, under a departure board listing the bug-fix, feature, and read-only manuals.](./images/router.jpg)
 
 ## What happens to your prompt
 
@@ -27,11 +27,11 @@ flowchart TD
     N --> K[Verify with a fresh delegate-worker and report]
 ```
 
-The diagram shows the common routes. There are also playbooks for pushing a metric toward a target (improve-metric-loop), diagnosing live symptoms and captured profiles (diagnose-live-symptom, diagnose-profile-artifact), prototypes (prototype-to-decide), pixel-exact UI (match-ui-pixels), writing and evaluating skills (write-skill, eval-prompt-change), long unattended runs (run-until-done), opening a PR (open-pr), driving a PR to merge-ready (drive-pr-to-ready), landing a verified stack (land-verified-stack), running a PR queue or a stack on autopilot (autopilot-merge, autopilot-stack-prs), taking over prior work (resume-prior-work), pausing safely (pause-work-safely), multi-phase plans (plan-phases), and worktree cleanup (prune-worktrees). The Playbooks table in [`RULES.md`](../../rules/RULES.md) lists them, and the [playbook directory](../../playbooks/) has the full set.
+The diagram shows the common routes. There are also manuals for pushing a metric toward a target (improve-metric-loop), diagnosing live symptoms and captured profiles (diagnose-live-symptom, diagnose-profile-artifact), prototypes (prototype-to-decide), pixel-exact UI (match-ui-pixels), writing and evaluating skills (write-skill, eval-prompt-change), long unattended runs (run-until-done), opening a PR (open-pr), driving a PR to merge-ready (drive-pr-to-ready), landing a verified stack (land-verified-stack), running a PR queue or a stack on autopilot (autopilot-merge, autopilot-stack-prs), taking over prior work (resume-prior-work), pausing safely (pause-work-safely), multi-phase plans (plan-phases), and worktree cleanup (prune-worktrees). The Manuals table in [`RULES.md`](../../rules/RULES.md) lists them, and the [manual directory](../../manuals/) has the full set.
 
 ## The approval gate
 
-A playbook that changes code stops after its read-only steps (trace, investigate, design) and shows you a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Nothing edits code, runs a migration, commits, or deploys before you approve. Approve the direction, and the agent opens the edit gate with `/code-buddy:unlock-code-edit` and implements exactly what you approved. Anything it suggests beyond that needs its own approval.
+A manual that changes code stops after its read-only steps (trace, investigate, design) and shows you a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Nothing edits code, runs a migration, commits, or deploys before you approve. Approve the direction, and the agent opens the edit gate with `/code-buddy:unlock-code-edit` and implements exactly what you approved. Anything it suggests beyond that needs its own approval.
 
 To skip the stop for one task, say so in the prompt:
 
@@ -51,7 +51,7 @@ You don't write a spec. You say what's wrong or what you want, plus anything you
 users get two notifications after a retry. repro first, then fix and verify.
 ```
 
-That's a fix-bug-with-evidence prompt. "repro first" is a real constraint, not politeness, and the playbook honors it. Watch the todo list fill with the fix-bug-with-evidence steps.
+That's a fix-bug-with-evidence prompt. "repro first" is a real constraint, not politeness, and the manual honors it. Watch the todo list fill with the fix-bug-with-evidence steps.
 
 ## What goes in a prompt
 
@@ -80,7 +80,7 @@ For a noisy report, such as a long thread or a vague bug, make the restatement t
 read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
 ```
 
-A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, run [`/restate-user-goal`](../../skills/restate-user-goal/SKILL.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
+A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no manual, run [`/restate-user-goal`](../../skills/restate-user-goal/SKILL.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
 
 When you're unsure whether a prompt is aimed right, run [`/deepen-task-prompt`](../../skills/deepen-task-prompt/SKILL.md) on it before you send it:
 
@@ -114,7 +114,7 @@ continue
 keep going until done
 ```
 
-Short works because the playbook holds the structure, and the rules stay in context on every turn. After an approval table, "do it" is your approval for that direction. Your words carry the intent, and the rules carry the rigor.
+Short works because the manual holds the structure, and the rules stay in context on every turn. After an approval table, "do it" is your approval for that direction. Your words carry the intent, and the rules carry the rigor.
 
 ## Switch tasks with "new task"
 
@@ -124,7 +124,7 @@ A long chat accumulates context from the last task. When you change subjects, sa
 new task. figure out why the cache entry survives logout. don't change any code yet.
 ```
 
-"new task" tells the agent to re-match rather than continue the prior playbook. "don't change any code yet" pins this one to answer-read-only. Without those two phrases, an agent mid-build-feature tends to treat your question as the next feature step.
+"new task" tells the agent to re-match rather than continue the prior manual. "don't change any code yet" pins this one to answer-read-only. Without those two phrases, an agent mid-build-feature tends to treat your question as the next feature step.
 
 ## Give parallel work its own machine
 
@@ -136,7 +136,7 @@ When the work has to stay local, ask for a worktree up front:
 new task. branch off <base> in a fresh worktree, then port the parser change there.
 ```
 
-Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [open-pr playbook](../../playbooks/open-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
+Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [open-pr manual](../../manuals/open-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
 
 Worktrees accumulate. When disk gets tight, ask:
 
@@ -144,7 +144,7 @@ Worktrees accumulate. When disk gets tight, ask:
 what's eating my disk? prune the worktrees that are safe to prune.
 ```
 
-The [prune-worktrees playbook](../../playbooks/prune-worktrees.md) classifies every worktree by merge state, uncommitted work, and which chats still touch it. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
+The [prune-worktrees manual](../../manuals/prune-worktrees.md) classifies every worktree by merge state, uncommitted work, and which chats still touch it. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
 
 ## Leave it running
 
@@ -156,7 +156,7 @@ im stepping away. keep going until the migration check reports zero old callers.
 
 Work you'll review later routes through [`/plan-large-change`](../../skills/plan-large-change/SKILL.md), which designs the run's phases and keeps a [`/log-decisions`](../../skills/log-decisions/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
-**Pitfall:** don't enumerate skills in your prompt ("use /sketch-types-first, then /compete-parallel-drafts, then /review-adversarially..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
+**Pitfall:** don't enumerate skills in your prompt ("use /sketch-types-first, then /compete-parallel-drafts, then /review-adversarially..."). The manual already sequences them, and a hand-written sequence usually reorders or drops steps the manual would have kept. Name a skill only when you want to override a specific choice.
 
 Read [`RULES.md`](../../rules/RULES.md) itself for the full routing rules.
 

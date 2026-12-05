@@ -47,7 +47,7 @@ Every real slug written must be in the detected set and at `xhigh` or below. `in
 
 ### 5. Write the rule
 
-Write `~/.cursor/rules/code-buddy-models.mdc` with `alwaysApply: true`, the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels code-buddy's playbooks and `rules/RULES.md` use. Overwrite the whole file so re-runs stay idempotent. Shape:
+Write `~/.cursor/rules/code-buddy-models.mdc` with `alwaysApply: true`, the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels code-buddy's manuals and `rules/RULES.md` use. Overwrite the whole file so re-runs stay idempotent. Shape:
 
 ```
 ---

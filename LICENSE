@@ -23,7 +23,7 @@ SOFTWARE.
 ---
 
 Portions of this plugin (the pstack-derived skills, agents/delegate-worker.md,
-agents/comment-hunter.md, playbooks/, rules/WORKER.md and docs/) come from pstack
+agents/comment-hunter.md, manuals/, rules/WORKER.md and docs/) come from pstack
 (https://github.com/cursor/plugins/tree/main/pstack) under the following license:
 
 MIT License

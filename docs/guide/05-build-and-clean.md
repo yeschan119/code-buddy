@@ -1,8 +1,8 @@
 # Build the change and clean the diff
 
-The build playbooks share one discipline. Say what you observed, and let the playbook demand the evidence. This page shows what to put in the prompt for each common build task, then the cleanup habit that keeps diffs reviewable.
+The build manuals share one discipline. Say what you observed, and let the manual demand the evidence. This page shows what to put in the prompt for each common build task, then the cleanup habit that keeps diffs reviewable.
 
-## Prompt each build playbook with what you know
+## Prompt each build manual with what you know
 
 A bug prompt states the symptom and asks for a reproduction first:
 
@@ -28,13 +28,13 @@ A perf prompt states the measurement, not an impression:
 startup takes 1.8s on this fixture. trace it, fix the measured cause, show me before and after.
 ```
 
-Each of these routes to its playbook ([fix-bug-with-evidence](../../playbooks/fix-bug-with-evidence.md), [build-feature](../../playbooks/build-feature.md), [restructure-keep-behavior](../../playbooks/restructure-keep-behavior.md), [fix-slowness](../../playbooks/fix-slowness.md)), and the playbook supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing. Each one stops for your approval after its read-only steps, before the first code edit.
+Each of these routes to its manual ([fix-bug-with-evidence](../../manuals/fix-bug-with-evidence.md), [build-feature](../../manuals/build-feature.md), [restructure-keep-behavior](../../manuals/restructure-keep-behavior.md), [fix-slowness](../../manuals/fix-slowness.md)), and the manual supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing. Each one stops for your approval after its read-only steps, before the first code edit.
 
-For sustained improvement of one number, there's the [improve-metric-loop playbook](../../playbooks/improve-metric-loop.md). Give it the metric, a target, and a floor on attempts, and it loops one hypothesis at a time with a frozen measurement harness. It keeps wins and reverts everything else.
+For sustained improvement of one number, there's the [improve-metric-loop manual](../../manuals/improve-metric-loop.md). Give it the metric, a target, and a floor on attempts, and it loops one hypothesis at a time with a frozen measurement harness. It keeps wins and reverts everything else.
 
-Both perf playbooks run [`/benchmark-list`](../../skills/benchmark-list/SKILL.md) on their numbers. fix-slowness vets its baseline and every number after it, and improve-metric-loop vets its harness before freezing it. [Verify and ship](./06-verify-and-ship.md#vet-a-measured-number-with-benchmark-list) shows when to type it yourself.
+Both perf manuals run [`/benchmark-list`](../../skills/benchmark-list/SKILL.md) on their numbers. fix-slowness vets its baseline and every number after it, and improve-metric-loop vets its harness before freezing it. [Verify and ship](./06-verify-and-ship.md#vet-a-measured-number-with-benchmark-list) shows when to type it yourself.
 
-Sometimes you want the cause before any fix. For a live symptom, such as a leak, an idle CPU spin, or a visual glitch, the [diagnose-live-symptom playbook](../../playbooks/diagnose-live-symptom.md) instruments the running process. For a profile you already captured, the [diagnose-profile-artifact playbook](../../playbooks/diagnose-profile-artifact.md) reads the artifact and maps the hot frame to source. Both return a diagnosis, not a fix:
+Sometimes you want the cause before any fix. For a live symptom, such as a leak, an idle CPU spin, or a visual glitch, the [diagnose-live-symptom manual](../../manuals/diagnose-live-symptom.md) instruments the running process. For a profile you already captured, the [diagnose-profile-artifact manual](../../manuals/diagnose-profile-artifact.md) reads the artifact and maps the hot frame to source. Both return a diagnosis, not a fix:
 
 ```text
 here's a cpuprofile from the slow startup. tell me where the time goes and which source lines own it. no fix yet.
@@ -56,7 +56,7 @@ In context, that's enough. [`/test-first`](../../skills/test-first/SKILL.md) wri
 
 ## Clean before you commit
 
-Before the [open-pr playbook](../../playbooks/open-pr.md) commits anything, it shows you the commit list and each message and waits for your approval. Commit messages and the PR description are written in your language, in detail: what changed, how it was verified, and the impact scope. The rules apply [`/remove-ai-tells`](../../skills/remove-ai-tells/SKILL.md) to that prose. To clean the code itself, ask in plain words: remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
+Before the [open-pr manual](../../manuals/open-pr.md) commits anything, it shows you the commit list and each message and waits for your approval. Commit messages and the PR description are written in your language, in detail: what changed, how it was verified, and the impact scope. The rules apply [`/remove-ai-tells`](../../skills/remove-ai-tells/SKILL.md) to that prose. To clean the code itself, ask in plain words: remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
 
 For prose, `/remove-ai-tells` takes a target and any extra rules you have:
 
