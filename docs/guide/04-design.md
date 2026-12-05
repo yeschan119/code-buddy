@@ -72,7 +72,7 @@ Never take the first design. Ask for a few, and pick from evidence you can see:
 prototype a few options for the new dropdown menu. take screenshots or videos for me to compare.
 ```
 
-The [prototype-to-decide playbook](../../playbooks/prototype-to-decide.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
+The [prototype-to-decide manual](../../manuals/prototype-to-decide.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
 
 The same idea scales up to a real design. Pair `/sketch-types-first` with prototypes and keep a review gate:
 
@@ -100,7 +100,7 @@ code-buddy has no planning skill, on purpose. When you do want a written plan, a
 turn this design into a plan. small verifiable PRs, each with its own verification steps.
 ```
 
-The [plan-phases playbook](../../playbooks/plan-phases.md) settles any remaining open questions by prototype, then writes one section per PR, each ending in proof that the change works. A passing test suite alone doesn't count as that proof. The plan is the deliverable. The playbook doesn't implement it, and execution starts only when you say go.
+The [plan-phases manual](../../manuals/plan-phases.md) settles any remaining open questions by prototype, then writes one section per PR, each ending in proof that the change works. A passing test suite alone doesn't count as that proof. The plan is the deliverable. The manual doesn't implement it, and execution starts only when you say go.
 
 For a migration, state the bar in the prompt:
 

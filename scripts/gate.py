@@ -9,8 +9,8 @@ GATE_LABELS = {"design": "Design approval gate", "danger": "Dangerous command ga
 # Irreversible commands and test commits open briefly; the design bypass opens for a working session.
 DEFAULT_MINUTES = {"design": 30, "danger": 15, "testfile": 15}
 # Slash command that operates each gate.
-GATE_COMMANDS = {"design": "code-buddy:unlock-code-edit", "danger": "code-buddy:unlock-danger-commands",
-                 "testfile": "code-buddy:unlock-test-commit"}
+GATE_COMMANDS = {"design": "code-buddy:unlock-code-edit", "danger": "code-buddy:unlock-risky-gate danger",
+                 "testfile": "code-buddy:unlock-risky-gate testfile"}
 MAX_MINUTES = 480
 
 

@@ -58,7 +58,7 @@ def main():
     if not blocked:
         return
     emit_decision("deny", "[code-buddy] Code edit blocked before approval: " + ", ".join(blocked[:MAX_LISTED_PATHS]) + ". "
-                  "First follow the work gate in rules/RULES.md (match a playbook → investigate → design → approval table) and get user approval. "
+                  "First follow the work gate in rules/RULES.md (match a manual → investigate → design → approval table) and get user approval. "
                   "For a simple fix, the user opens it with /code-buddy:unlock-code-edit on [minutes]. Claude does not open the gate on its own.")
 
 

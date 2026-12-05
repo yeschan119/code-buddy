@@ -1,7 +1,7 @@
 {
   "name": "code-buddy",
   "version": "0.2.0",
-  "description": "One dev harness: always-on rules with playbooks and principles, a design-approval gate, dangerous-command guard, approval-first git, and lesson memory",
+  "description": "One dev harness: always-on rules with manuals and principles, a design-approval gate, dangerous-command guard, approval-first git, and lesson memory",
   "author": {
     "name": "yeschan119"
   },
@@ -11,7 +11,7 @@
   "keywords": [
     "code-buddy",
     "workflow",
-    "playbooks",
+    "manuals",
     "principles",
     "safety",
     "guard",

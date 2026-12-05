@@ -12,4 +12,4 @@ Run `design $ARGUMENTS` with the gate command from the session context. With no 
 
 - The gate opens at only two points: right after the work-gate approval in `rules/RULES.md` (Claude runs `design on 240`, and the user allows it in the confirmation prompt), or when the user runs this skill.
 - `on run` keeps it open with no expiry for **run-until-done**; lock it with `off` when the run ends.
-- Even if the user opened it directly, state the matched playbook in one line before editing. Run `design off` when finished. Default 30 minutes, max 480 minutes.
+- Even if the user opened it directly, state the matched manual in one line before editing. Run `design off` when finished. Default 30 minutes, max 480 minutes.

@@ -11,7 +11,7 @@ const commanderPackagePath = join(
 );
 const installKeyPath = join(
   nodeModulesDirectory,
-  ".playbook-tools-install-key"
+  ".manual-tools-install-key"
 );
 
 function currentInstallKey(): string {

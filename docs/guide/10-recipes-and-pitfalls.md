@@ -18,7 +18,7 @@ Mechanics first, history second. Each skill's report tells you which sources it 
 read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
 ```
 
-A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own. `/restate-user-goal` asks for the restatement alone, with no playbook.
+A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own. `/restate-user-goal` asks for the restatement alone, with no manual.
 
 ## Sharpen a prompt before you send it
 
@@ -42,7 +42,7 @@ You pick from things that run, not from descriptions. The agent answers its own 
 turn this design into a plan. small verifiable PRs, each with its own proof.
 ```
 
-Ask only after the design settles. The plan is the deliverable, and it names the playbook that will execute it.
+Ask only after the design settles. The plan is the deliverable, and it names the manual that will execute it.
 
 ## Get a second opinion on a design
 
@@ -74,7 +74,7 @@ The qualifiers do real work. "don't change anything yet" keeps it read-only, and
 repro the duplicate write first. if there's a cheap test path, /test-first it. then fix and rerun.
 ```
 
-"if there's a cheap test path" matters. Forcing a test through brittle mocks proves less than running the real command, and the playbook is allowed to say so.
+"if there's a cheap test path" matters. Forcing a test through brittle mocks proves less than running the real command, and the manual is allowed to say so.
 
 ## Repro and fix a report with proof
 
@@ -162,7 +162,7 @@ To watch the catch-up instead, run [`/catch-me-up-video`](../../skills/catch-me-
 
 ## The pitfalls
 
-- **Enumerating skills in the prompt.** "use /sketch-types-first then /compete-parallel-drafts then /review-adversarially" reorders steps the playbook already sequences. State the goal and constraints. Name a skill only to override a default.
+- **Enumerating skills in the prompt.** "use /sketch-types-first then /compete-parallel-drafts then /review-adversarially" reorders steps the manual already sequences. State the goal and constraints. Name a skill only to override a default.
 - **A vague finish condition.** "make it better" gives `/loop` nothing to check. Give a command or artifact that can pass or fail.
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
 - **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or `/sketch-types-first` and pick from evidence.
@@ -175,7 +175,7 @@ To watch the catch-up instead, run [`/catch-me-up-video`](../../skills/catch-me-
 - **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/review-adversarially` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
 - **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "omit the model field so the subagent inherits the parent chat model." [Setup](./01-setup.md) covers the roles.
 - **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.
-- **Writing a `SKILL.md` freehand.** Route it through the [write-skill playbook](../../playbooks/write-skill.md) so validation and review happen.
+- **Writing a `SKILL.md` freehand.** Route it through the [write-skill manual](../../manuals/write-skill.md) so validation and review happen.
 
 That's the guide. If you skipped ahead, go back to [setup](./01-setup.md) and run one real task. The habits stick from use, not from reading.
 

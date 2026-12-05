@@ -20,7 +20,7 @@ Keep a finding only if it will still hold in six months and would change what a 
 |---|---|
 | A rule for this project | a block in `.claude/lessons.md` (section 3). The session-start hook injects its latest 200 lines. |
 | A gap in a skill the session used | a proposed edit to that skill (section 4) |
-| Something a lint, script, or check could enforce | the backlog, not prose (**principle-enforce-lessons-in-code**) |
+| Something a lint, script, or check could enforce | the backlog, not prose (**principle-enforce-lessons-in-code**); propose `/code-buddy:prevent-repeat-mistakes` to turn it into a lint, type, or test |
 
 ## 3. Lesson blocks
 Number from the file: `grep -oE '^## L[0-9]+' .claude/lessons.md 2>/dev/null | grep -oE '[0-9]+' | sort -n | tail -1`, plus 1. With no file, start at L1 under a first line `# Project Lessons`. Append only, in the user's language:

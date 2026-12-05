@@ -1,6 +1,6 @@
 ---
 name: guide-code-buddy
-description: Guides users through code-buddy setup, how the always-on rules and approval gate work, and picking the skill, playbook, or principle for a task. Type /guide-code-buddy with a question.
+description: Guides users through code-buddy setup, how the always-on rules and approval gate work, and picking the skill, manual, or principle for a task. Type /guide-code-buddy with a question.
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md
 
 Answer the user's question about code-buddy, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a code-buddy run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use code-buddy to fix this bug", is not a help question. Do the work under [`RULES.md`](../../rules/RULES.md), which is already in context: match a playbook, run its read-only steps, and stop at the approval table.
+A message that asks for work, such as "use code-buddy to fix this bug", is not a help question. Do the work under [`RULES.md`](../../rules/RULES.md), which is already in context: match a manual, run its read-only steps, and stop at the approval table.
 
 This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
 
@@ -41,7 +41,7 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 2. Run [`/assign-agent-models`](../assign-agent-models/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a new chat and describe a real task: a goal and a check that can pass or fail. A session-start hook loads [`RULES.md`](../../rules/RULES.md) into every session, so there is no mode to turn on.
 
-Installing loads the rules into every new session. Skills run when the user types them or when a playbook step calls them. Only `/assign-agent-models` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Installing loads the rules into every new session. Skills run when the user types them or when a manual step calls them. Only `/assign-agent-models` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where the tokens go and how to spend fewer. code-buddy spends extra tokens on subagents and review panels. Rerun `/assign-agent-models` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. For a small, obvious edit, say so, and the agent skips the heavy steps.
 
@@ -51,24 +51,24 @@ Other tools can read the skills, because they use the Agent Skills format. But m
 
 ## Start a task
 
-The user just describes the task. [`RULES.md`](../../rules/RULES.md) is in context every session, so the agent matches the task to a playbook in `playbooks/<name>.md`, copies its steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-how-work-flows.md) has examples.
+The user just describes the task. [`RULES.md`](../../rules/RULES.md) is in context every session, so the agent matches the task to a manual in `manuals/<name>.md`, copies its steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the manual would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-how-work-flows.md) has examples.
 
-A playbook that changes code has an approval gate:
+A manual that changes code has an approval gate:
 
 - The agent runs the read-only steps (trace, investigate, design), then shows a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. It stops there.
 - After the user approves, the agent opens the edit gate with `/code-buddy:unlock-code-edit` and implements only the approved direction.
 - "never-block" or "묻지 말고 진행" in the prompt is the approval for that task, commits and PR included. The agent still stops before irreversible work: force-push to a shared branch, deploys, data deletion, customer messages.
 - Otherwise commit, push, PR, and merge each need explicit approval. Commit messages and PR descriptions are written in the user's language, in detail: changes, verification, and impact scope.
 
-Mid-chat, "new task" makes the agent match a fresh playbook. Playbook steps spawn `code-buddy:delegate-worker` subagents, and a fresh delegate-worker that didn't write the code runs the verification plan. To get the same style from a subagent of your own, spawn it with `subagent_type: "code-buddy:delegate-worker"`.
+Mid-chat, "new task" makes the agent match a fresh manual. Each manual's steps spawn `code-buddy:delegate-worker` subagents, and a fresh delegate-worker that didn't write the code runs the verification plan. To get the same style from a subagent of your own, spawn it with `subagent_type: "code-buddy:delegate-worker"`.
 
 ## Pick a skill
 
-The default answer is to describe the task and let the matched playbook run the other skills when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
+The default answer is to describe the task and let the matched manual run the other skills when its steps need them. Name a skill directly when the user wants more or less of something than the manual gives. Read the skill before you recommend it, and give one example prompt.
 
 | The user wants to | Skill |
 |---|---|
-| Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a playbook |
+| Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
 | Check that the agent understood their goal and the problem before it starts | [`/restate-user-goal`](../restate-user-goal/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/deepen-task-prompt`](../deepen-task-prompt/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/name-the-concept`](../name-the-concept/SKILL.md) |
@@ -111,8 +111,8 @@ Close calls:
 - `/explain-how-it-works` explains what the code does. `/explain-why-it-is` explains the reasons. `/teach-the-work` runs one or both and explains the result plainly.
 - `/compete-parallel-drafts` gives every worker the same brief and merges the best parts. `/fan-out-workers` splits work into slices or a race and returns one report.
 - `/review-adversarially` reviews the diff. `/trace-change-impact` looks for breakage outside the diff and proves the one fact that makes the change safe.
-- `/restore-recent-context` rebuilds context across recent chats. `/catch-me-up` covers only this chat since the user's last message. Resuming one specific chat or branch is the resume-prior-work playbook.
-- `/plan-large-change` designs one rigorous run. The run-until-done playbook drives one task to a finish condition.
+- `/restore-recent-context` rebuilds context across recent chats. `/catch-me-up` covers only this chat since the user's last message. Resuming one specific chat or branch is the resume-prior-work manual.
+- `/plan-large-change` designs one rigorous run. The run-until-done manual drives one task to a finish condition.
 
 Not in code-buddy:
 
@@ -120,20 +120,20 @@ Not in code-buddy:
 - `/loop` and `/create-skill` are Cursor built-ins.
 - code-buddy has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
-## Playbooks and principles
+## Manuals and principles
 
-Playbooks are step lists in `playbooks/<name>.md`, not skills, so they have no slash command. Describing the task picks one, and these phrases name one directly:
+Manuals are step lists in `manuals/<name>.md`, not skills, so they have no slash command. Describing the task picks one, and these phrases name one directly:
 
 - "babysit this pr" or "check on pr 123" runs drive-pr-to-ready. It drives the PR to merge-ready and stops there. It doesn't merge unless the user explicitly asks to merge, land, or ship.
 - "land the stack" runs land-verified-stack.
 - "take over this branch" runs resume-prior-work.
 - "pause safely" runs pause-work-safely.
 - "full autopilot on this queue" runs autopilot-merge. "autopilot, don't merge" runs autopilot-stack-prs.
-- "run the eval playbook" runs eval-prompt-change.
+- "run the eval manual" runs eval-prompt-change.
 
-A phrase such as "babysit this pr" can also start Cursor's own skill for the same job. The Playbooks table in [`RULES.md`](../../rules/RULES.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, driving, and landing a PR.
+A phrase such as "babysit this pr" can also start Cursor's own skill for the same job. The Manuals table in [`RULES.md`](../../rules/RULES.md) lists every manual. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, driving, and landing a PR.
 
-code-buddy has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking for a plan runs the [plan-phases playbook](../../playbooks/plan-phases.md), which writes the plan and doesn't implement it. For a design question, the [prototype-to-decide playbook](../../playbooks/prototype-to-decide.md) or `/sketch-types-first` settles it in code first.
+code-buddy has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking for a plan runs the [plan-phases manual](../../manuals/plan-phases.md), which writes the plan and doesn't implement it. For a design question, the [prototype-to-decide manual](../../manuals/prototype-to-decide.md) or `/sketch-types-first` settles it in code first.
 
 Principles are one-rule skills indexed in the Principles section of [`RULES.md`](../../rules/RULES.md). The agent reads one when the task triggers it and cites it in its reply. The user rarely invokes one. They steer with the names instead, as in "apply prove-on-real-artifact. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
@@ -147,7 +147,7 @@ Principles are one-rule skills indexed in the Principles section of [`RULES.md`]
 | A question got treated as the next step of the last task | Say "new task", or say "don't change any code yet" for a read-only question. |
 | A new model choice had no effect | The rule from `/assign-agent-models` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only `/assign-agent-models` loads from the user's words. The others load when the user types them or when a playbook step runs them, and no playbook runs every skill. |
+| A skill didn't load on its own | Only `/assign-agent-models` loads from the user's words. The others load when the user types them or when a manual step runs them, and no manual runs every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
 | An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-on-real-artifact principle. |
@@ -158,7 +158,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 
 - [`/capture-my-workstyle`](../capture-my-workstyle/SKILL.md) drafts a personal style skill from the user's own history, to use alongside the code-buddy rules.
 - [`/learn-from-session`](../learn-from-session/SKILL.md) after a session records its lessons in `.claude/lessons.md` and proposes skill edits the user approves.
-- `write a skill for <workflow>` runs the write-skill playbook. The eval-prompt-change playbook tests a skill change blind.
+- `write a skill for <workflow>` runs the write-skill manual. The eval-prompt-change manual tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
 [Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.

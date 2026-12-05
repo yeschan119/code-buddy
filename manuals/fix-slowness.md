@@ -20,6 +20,6 @@
 5. Cite the measurement in the PR.
 6. Run **open-pr**.
 
-For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook (`playbooks/improve-metric-loop.md`).
+For sustained improvement against a metric rather than a one-off fix, use the Hillclimb manual (`manuals/improve-metric-loop.md`).
 
 **Reply:** baseline number, post-fix number, delta, artifact path.
