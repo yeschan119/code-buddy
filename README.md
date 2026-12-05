@@ -1,8 +1,40 @@
-# Code Buddy
+# Code Buddy <sub>for software architectures</sub>
 
-> A Claude Code Plugin: design-approval gate, destructive-command guard, verification & review workflow, and lesson memory
+> A Claude Code plugin: always-on rules, 22 work manuals, a design-approval gate, a risky-command guard, approval-first git, and lesson memory
 
 Install it once and every repo gets the same development rules and safety rails. Unlike feature-heavy orchestration plugins, it keeps only what you actually use every day — **DRY · KISS · YAGNI**.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  S([Session start]) --> H0["SessionStart · session_start.py<br/>injects RULES.md + lessons.md"]
+  U([User prompt]) --> H1["UserPromptSubmit · prompt_reminder.py<br/>reminds Claude to pick a manual"]
+  H0 --> C[Claude main thread]
+  H1 --> C
+  C --> M[Match one of 22 manuals]
+  M --> R["Read-only steps<br/>trace · investigate · design"]
+  R --> A[One-page approval report]
+  A -->|user approves| G["unlock-code-edit<br/>design gate open"]
+  G --> W["delegate-worker<br/>code · verification"]
+  W --> D[Completion report]
+  D -->|user approves| P["commit · push · PR<br/>open-pr manual"]
+
+  subgraph Guards[PreToolUse hooks]
+    DG["design_gate.py<br/>blocks code edits until approval"]
+    BG["bash_guard.py<br/>blocks irreversible commands<br/>confirms git · rm · sudo"]
+  end
+  W -.checked by.-> DG
+  P -.checked by.-> BG
+  BG -.unlock.-> UR["unlock-risky-gate<br/>danger · testfile, user only"]
+
+  subgraph Assets[Plugin contents]
+    RU["rules/<br/>RULES · WORKER · STYLE"]
+    MA[manuals/ 22]
+    SK["skills/ 37 + principles 24"]
+    AG["agents/<br/>delegate-worker · comment-hunter"]
+  end
+```
 
 ## Install
 
@@ -55,7 +87,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
 | | `/code-buddy:unlock-risky-gate` | Turns the dangerous-command gate (`danger`) or the test-file commit gate (`testfile`) on/off (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | 58 more | Engineering skills and 24 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| | 57 more | Engineering skills and 24 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands excluded), reminds Claude to pick a manual and name it on the reply's first line. Claude-only context; the user is asked nothing |
@@ -65,7 +97,9 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 ## How it works
 
-**Design gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows the approval table, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:unlock-code-edit on 30` and lock it again with `/code-buddy:unlock-code-edit off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
+**Design gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:unlock-code-edit on 30` and lock it again with `/code-buddy:unlock-code-edit off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
+
+**Completion report** — when a task that changed code or config ends, Claude reports with a fixed table (manual · changed files · verification · impact scope · remaining risks). If verification did not run, the report is titled "Unverified". Commit, push and PR are asked for separately, after the table.
 
 **Block vs. confirm**
 
@@ -198,9 +232,10 @@ Agents: `code-buddy:delegate-worker` (delegate for manual steps; reads `rules/RU
 
 | Item | Tokens | Measurement |
 |---|---|---|
-| Fixed per session | ~8,700 (estimate, 0.2.0 not re-measured) | Sum of the two rows below; before pstack was added, `claude -p` measured ~2,200 (27,283 → 29,463) |
+| Fixed per session | ~8,800 (estimate, 0.2.0 not re-measured) | Sum of the two rows below; before pstack was added, `claude -p` measured ~2,200 (27,283 → 29,463) |
 | └ Skill & agent list | ~5,600 | `claude --plugin-dir . plugin details code-buddy` (0.1.5; was ~1,060 before pstack) |
-| └ Rule injection (SessionStart) | ~2,700 (estimate from 10.7 KB) | Only `RULES.md` is injected (it now holds the manual and principle index); agents read `STYLE.md` when needed. Grows by the size of `.claude/lessons.md` if present |
+| └ Rule injection (SessionStart) | ~3,200 (estimate from 12.9 KB) | Only `RULES.md` is injected (it now holds the manual and principle index); agents read `STYLE.md` when needed. Grows by the size of `.claude/lessons.md` if present |
+| Per prompt (UserPromptSubmit) | ~80 (estimate) | The manual reminder from `prompt_reminder.py`; skipped for slash commands |
 | Per invocation | 40 ~ 5,300 | Per skill/agent (see `plugin details`) |
 
 ## Release
