@@ -18,10 +18,28 @@ The Principles section grounds every trigger. In your reply, name each principle
 
 ## Work gate (approval before code)
 - Match the request to a manual (Manuals section). Run its read-only steps (trace, investigate, design), then stop before the first code edit.
-- Ask for approval with a table: Investigation summary · Implementation direction · Rationale · Trade-off (pros/cons/rejected alternatives) · Impact scope · Verification plan. Write "N/A" rather than leave a cell blank. Present the table and stop.
+- Ask for approval with a one-page approval report (template below), written in the user's language like a report a manager signs off. Present it and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
 - Right after approval, open the design gate with **unlock-code-edit** (`design on 240`; `design on run` for **run-until-done**) and lock it with `design off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
 - Exception — never-block: when the user explicitly says to proceed without asking ("never-block", "묻지 말고 진행"), that instruction is the approval for that task, commits and PR included. Open the gate and run the manual end to end per **principle-proceed-on-reversible**. Still stop for the Autonomy "always pause" list.
+
+### Approval report
+```markdown
+## Approval request: <title>
+**Summary**: <one sentence> · **Type**: <feature-add|feature-change|bug-fix> · **Files**: <n> · **Risk**: <low|medium|high>
+
+### 1. Current state      — bullets, with evidence (file:line)
+### 2. Proposal           — numbered steps; code blocks for code
+### 3. Options            — table: option · pros · cons · decision
+### 4. Impact scope       — bullets
+### 5. Verification plan  — numbered, only commands that exist in the repo
+### 6. Decision needed    — checkbox list; recommended option marked
+```
+1. Give every section its own `###` heading; no bare divider lines.
+2. Lists are numbered or bulleted. Never pack a list into one table cell with `<br>`.
+3. Code, commands, and file contents go in code blocks.
+4. Bold the label of each item so it stands apart from its content.
+5. Use tables only for comparisons and short values. Write "N/A" rather than leave a section empty.
 
 ## Autonomy
 - Outside the work gate and the git rules, reversible work proceeds without asking: reading, tracing, prototypes in a scratch directory, any read-only MCP tool.
@@ -107,6 +125,7 @@ When a task that changed code or config ends, report with this table in the user
 ```
 
 - If verification did not run, title it "Unverified" instead of "Done".
+- Keep each cell to one short line; put longer detail as a list below the table. Never use `<br>` in a cell.
 - Put the manual's own **Reply:** items (root cause, baseline vs. result, …) below the table. Ask for commit, push, or PR approval separately, after the table.
 
 ## Manuals
