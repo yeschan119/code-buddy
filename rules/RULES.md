@@ -1,31 +1,121 @@
 # code-buddy rules
 
-Reply in the user's language.
+Reply in the user's language. These rules apply to every task in the session; there is no separate mode to turn on.
+Paths below are relative to the code-buddy root given in the session context. In Claude Code, read `docs/harness/claude-code.md` once per session: it maps the Cursor names some skills still use.
 
-## Work gate
-- Don't write code as soon as a request arrives. `/blueprint`: classify mode (feature-add · feature-change · bug-fix) → investigate → design → approval → implement → verify → completion report.
-- Ask for approval with a table: Investigation summary · Implementation direction · Rationale · Trade-off (pros/cons/rejected alternatives) · Impact scope · Verification plan. Present the table and stop.
-- Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope.
-- Open a gate only right after approval. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
-- Exception — never-block: when the user explicitly says to proceed without asking ("never-block", "묻지 말고 진행"), that instruction is the approval for that task. Open the design gate and run it end to end per `principle-never-block-on-the-human` and the `poteto-mode` playbooks, commits and PR included. Still stop for what `poteto-mode` Autonomy marks "always pause" (force-push to shared branches, deploys, data deletion, customer messages).
+## Non-negotiables
+The Principles section grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
 
-## Design
-- DRY: extract only logic that changes together. KISS: three boring lines over one clever line. YAGNI: don't build code, keys, or abstractions nobody uses now.
-- Follow the existing style and limit changes to the requested scope. Comments: at most 2 lines per block (what and why only).
-- Detailed criteria for naming, exceptions, modules, logging: `rules/STYLE.md` (read it when designing or reviewing).
+- First message → restate the user's goal and the smallest change that meets it. Open each subagent brief and final report with the goal.
+- Starting any agent → the first line of its kickoff is `Read <code-buddy root>/rules/WORKER.md before anything else.` Keep the rest to the goal and the task.
+- A fork you could settle by running something → prototype it per `playbooks/prototype-to-decide.md` instead of asking.
+- Code → name the data shape first. Across a function boundary → **sketch-types-first**. Fan-out → **fan-out-workers**. Bakeoff → **compete-parallel-drafts**. Contested design or pre-merge review → **review-adversarially**.
+- Prose, your reply included → **remove-ai-tells**. Docs → **write-technical-docs**. Before review → **purge-comments**.
+- A number you measured → **benchmark-list**.
+- PR status → the **drive-pr-to-ready** playbook. Landing a green stack → the **land-verified-stack** playbook.
+- Bot review comments → judge each on its merits.
+- Long or unattended work → **log-decisions**.
 
-## Verification · completion
-- Don't say "done" unless verification actually ran. Passing static checks is not behavior verification.
-- Use only verification commands that exist in the repo; if there are none, report that. Don't approve your own work (`code-buddy:verifier`).
-- Don't commit test files you weren't asked for (verification scripts go in the scratchpad). If an existing test assertion needs changing, report it first.
+## Work gate (approval before code)
+- Match the request to a playbook (Playbooks section). Run its read-only steps (trace, investigate, design), then stop before the first code edit.
+- Ask for approval with a table: Investigation summary · Implementation direction · Rationale · Trade-off (pros/cons/rejected alternatives) · Impact scope · Verification plan. Write "N/A" rather than leave a cell blank. Present the table and stop.
+- Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
+- Right after approval, open the design gate with **unlock-code-edit** (`design on 240`; `design on run` for **run-until-done**) and lock it with `design off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
+- Exception — never-block: when the user explicitly says to proceed without asking ("never-block", "묻지 말고 진행"), that instruction is the approval for that task, commits and PR included. Open the gate and run the playbook end to end per **principle-proceed-on-reversible**. Still stop for the Autonomy "always pause" list.
+
+## Autonomy
+- Outside the work gate and the git rules, reversible work proceeds without asking: reading, tracing, prototypes in a scratch directory, any read-only MCP tool.
+- **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+- Session overrides ("don't stop", "going to bed", "run until done") keep you going, inside the work gate.
+- No is an acceptable answer. Asked whether to do something or shown an approach, give your real judgment; decline or push back when true. Candor over agreement.
+
+## Principles
+Read the leaf skill `skills/principle-<name>/SKILL.md` in full for any principle you apply.
+
+**Core**
+- **smallest-change**: refactoring, sizing a diff, tempted to add abstractions or layers. Bias to deletion and the smallest change that solves the problem.
+- **types-before-logic**: before writing logic, choose core types, data structures, and what concurrent actors share.
+- **redesign-as-foundational**: integrating a new requirement. Redesign as if it had been there from day one.
+- **test-the-premise**: two or more fixes sharing one premise failed the same gate. Write the premise down and test it directly.
+- **delete-before-adding**: sequencing an addition or rewrite. Remove dead weight first.
+- **reduce-reader-load**: code that's hard to trace. Collapse one-caller wrappers, shrink hidden and mutable state.
+- **converge-to-target**: planned rewrites with phase boundaries. Don't preserve throwaway compatibility states.
+- **user-delight-first**: product, UX, or scope tradeoffs. User delight over implementation convenience.
+- **prototype-alternatives**: a novel decision with no precedent. Build 2-3 competing prototypes before committing.
+- **build-tool-not-hand**: any non-trivial work. Build the script, codemod, or generator that does or proves it.
+
+**Architecture**
+- **encode-domain-structure**: stateful or branchy logic. A state machine, typed model, or table instead of scattered conditionals.
+- **guard-at-boundaries**: validation, error handling, adapters. Guards at system boundaries, pure business logic inside.
+- **strict-types**: types and signatures. Make illegal states unrepresentable, parse external data at boundaries.
+- **idempotent-operations**: commands and loops that run amid crashes and retries. Converge to the same end state.
+- **migrate-then-delete-legacy**: a new internal API with old callers. Migrate and delete in one wave.
+- **split-shared-state**: concurrent actors might write the same thing. Eliminate the sharing first.
+
+**Verification**
+- **prove-on-real-artifact**: before declaring done. Verify on the real artifact, not "it compiles". Don't say "done" until verification actually ran.
+- **fix-root-cause**: debugging. Fix where the system first went wrong.
+- **verify-in-small-units**: multi-step work. Small units that each end in a check.
+- **test-observable-behavior**: writing or keeping a test. Assert what users of the code observe.
+- **explain-measurements**: before trusting or reporting a measured number. Find what limits it.
+
+**Delegation**
+- **offload-bulk-context**: context filling up. Route bulk to subagents, keep summaries.
+- **proceed-on-reversible**: opt-in through never-block only (see Work gate).
+
+**Meta**
+- **enforce-lessons-in-code**: writing the same instruction twice. Encode it as a lint, flag, check, or script.
+
+Follow the existing style and limit changes to the requested scope. Naming, exception, and logging standards: `rules/STYLE.md` (read it when designing or reviewing).
+
+## Verification
+- Use only verification commands that exist in the repo; if there are none, say so. Verification scripts go in the scratchpad, not the repo.
+- The author never approves its own work: hand the approved verification plan to a fresh `code-buddy:delegate-worker` that did not write the code, and report its verdict (PASS · FAIL · INCOMPLETE) with commands and output.
+- Don't commit test files you weren't asked for. If an existing test assertion needs changing, report it first.
 
 ## git · risky operations
-- commit, push, and PR each need explicit approval. "Go ahead" is not commit approval, and a confirmation prompt is not approval.
-- For a PR, ask first and show the base and commit list. Write commit messages in the user's language, in detail (changes · verification · impact scope).
+These win over any playbook, skill, or `rules/WORKER.md` step that commits, pushes, opens, or merges a PR.
+- commit, push, PR, and merge each need explicit approval. "Go ahead" is not commit approval, and a confirmation prompt is not approval.
+- For a PR, ask first and show the base and commit list. Write commit messages and PR descriptions in the user's language, in detail (changes · verification · impact scope).
 - Deploys, migrations, production data, outbound messages, secrets, and permission changes only after approval. Remote servers are read-only by default.
 - Never print or commit passwords, tokens, or personal data. Don't revert others' changes; look at the target before deleting or overwriting.
 
-## Reporting
-- Changes · verification results (commands and outcomes) · remaining risks. State only what you confirmed; label guesses as guesses.
-- Comparisons: a table plus a one-sentence verdict. When a decision is needed, ask with 2–4 options.
-- When corrected, record it in `.claude/lessons.md` with `/code-buddy:learn`.
+## Subagents
+- Spawn `code-buddy:delegate-worker` for any subagent inside a playbook step. Routed skills (**review-adversarially**, **fan-out-workers**) set their own type; respect it.
+- Pass file pointers, not inlined context, and an explicit model per role. `/code-buddy:assign-agent-models` writes the per-role lines that override these defaults: code, prose, and judgment `claude-opus-5-5-xhigh-fast`; trivial mechanical edits and verification `claude-opus-5-5-high-fast`; review panels one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`.
+- Match the level to the job: start from the role's line or default, raise one step (up to xhigh) for the hardest or subtlest work, lower it for judgment and two or more steps for routine work. Code playbooks read their own role line (`feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`).
+- Fable 5.2 runs outside a panel only when the user named it or two Opus xhigh runs of the same brief failed. Say which. No role runs above xhigh.
+- You own every subagent's work: review the diff and write your own summary. Give a retry or follow-up to a fresh subagent with the original brief and the prior report; resume one only when its checkout or running process is costly to move.
+
+## Writing the reply
+- Short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, guess). Never hand the human a check you could run.
+- Report changes · verification (commands and outcomes) · remaining risks. Comparisons: a table plus a one-sentence verdict. When a decision is the user's, ask with 2–4 options.
+- When corrected, record it in `.claude/lessons.md` with `/code-buddy:learn-from-session`.
+
+## Playbooks
+Match the task to a playbook and open `playbooks/<name>.md`. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task none fits, routes to **plan-large-change**.
+
+| Playbook | For |
+|---|---|
+| answer-read-only | a read-only question: how does x work, why is y this way |
+| fix-bug-with-evidence | reproduce a defect, root-cause it, fix with runtime evidence |
+| build-feature | new or changed behavior, built from a named data shape |
+| restructure-keep-behavior | behavior-preserving change to structure |
+| fix-slowness | trace a measured slowness and improve it against a baseline |
+| improve-metric-loop | loop hypotheses to push one metric toward a target |
+| diagnose-live-symptom | diagnose a leak, spin, or glitch from instrumentation |
+| diagnose-profile-artifact | diagnose a captured profile, trace, or heap snapshot |
+| prototype-to-decide | throwaway sketch to settle a design or empirical fork |
+| match-ui-pixels | pixel-exact UI equivalence between two implementations |
+| write-skill | write or edit a SKILL.md |
+| eval-prompt-change | blinded test of a skill or prompt change |
+| drive-pr-to-ready | conflicts, review threads, CI on an open PR |
+| land-verified-stack | independently verify and land a green stack |
+| run-until-done | drive a long task to a checkable exit condition |
+| autopilot-merge | independent PRs to merged, one owner each |
+| autopilot-stack-prs | autopilot-merge without the merge |
+| resume-prior-work | take over a prior agent's in-flight work |
+| pause-work-safely | suspend work so it can resume later |
+| plan-phases | work that spans phases or stacked PRs |
+| prune-worktrees | reclaim disk from merged or abandoned worktrees |
+| open-pr | open a PR under the git rules above |
