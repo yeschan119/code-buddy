@@ -1,4 +1,4 @@
-# Code Buddy <sub>for software architectures</sub>
+# Code Buddy <sub>for software architects</sub>
 
 > A Claude Code plugin: always-on rules, 22 work manuals, a design-approval gate, a risky-command guard, approval-first git, and lesson memory
 
