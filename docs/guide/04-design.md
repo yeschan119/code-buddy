@@ -4,6 +4,14 @@ One attempt at a hard design locks in the first shape the model thought of. `/sk
 
 The two most common design mistakes are taking the agent's first design and polishing a plan that no code has tested. This page fixes both. You plan through code. Prototypes answer the open questions, a README or tutorial sets the target, and the written plan comes last.
 
+## Settle the requirements with `/grill-me`
+
+```text
+/grill-me i want users to be able to cancel part of an order.
+```
+
+[`/grill-me`](../../skills/grill-me/SKILL.md) runs [`grilling`](../../skills/grilling/SKILL.md) before any design. It maps the request as a tree of decisions and asks every question it can answer now in one round, each with a recommended option. Facts it can look up, it looks up. When nothing is left open and you confirm, the matched manual starts from those decisions. [`/grill-with-docs`](../../skills/grill-with-docs/SKILL.md) also writes the project's `GLOSSARY.md` and ADRs as terms and decisions settle. [`/to-spec`](../../skills/to-spec/SKILL.md) turns the result into a spec file.
+
 ![Three robots draft competing bridge models at their own tables under /sketch-types-first, /compete-parallel-drafts, and /review-adversarially panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
 
 ## Settle the shape with `/sketch-types-first`

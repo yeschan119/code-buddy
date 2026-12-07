@@ -70,6 +70,11 @@ The default answer is to describe the task and let the matched manual run the ot
 |---|---|
 | Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
 | Check that the agent understood their goal and the problem before it starts | [`/restate-user-goal`](../restate-user-goal/SKILL.md) |
+| Be interviewed about open product or scope decisions before any design or code | [`/grill-me`](../grill-me/SKILL.md) |
+| Be interviewed like `/grill-me` and have the project's glossary and ADRs written as decisions settle | [`/grill-with-docs`](../grill-with-docs/SKILL.md) |
+| Turn what the conversation settled into a spec file, with no new questions | [`/to-spec`](../to-spec/SKILL.md) |
+| Send a decision they can't answer alone to someone else as a questionnaire | [`/to-questionnaire`](../to-questionnaire/SKILL.md) |
+| Get outside facts from primary sources saved as a cited note in the repo | [`/research`](../research/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/deepen-task-prompt`](../deepen-task-prompt/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/name-the-concept`](../name-the-concept/SKILL.md) |
 | Know how code works now, or where new code should live | [`/explain-how-it-works`](../explain-how-it-works/SKILL.md) |
