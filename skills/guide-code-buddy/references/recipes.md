@@ -10,7 +10,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `use /explain-how-it-works to understand <subsystem>. then use /explain-why-it-is to find out why it broke recently.`
 - `/restore-recent-context my work on <topic> from last week, then read <issue>.`
-- `/teach-the-work me why you implemented it this way and not <other way>. what did you trade off?`
+- `/explain why you implemented it this way and not <other way>. what did you trade off?`
 - `take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
 
 ## Build
@@ -26,7 +26,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 
 - `prototype a few options for <feature>. take screenshots or videos for me to compare.`
 - `we need <feature>. /sketch-types-first it first, and answer open questions with prototypes. let me review before proceeding.`
-- `write a tutorial for how i would use <new package> first. then /teach-the-work me why it beats the current one.`
+- `write a tutorial for how i would use <new package> first. then /explain why it beats the current one.`
 - `ask /compete-parallel-drafts for a second opinion on this thread and our approach.`
 - `turn this design into a plan. small verifiable PRs, each with its own verification steps.`
 - `plan the migration of <library> to <target>. small verifiable PRs. the result must match the original exactly, bugs included.`

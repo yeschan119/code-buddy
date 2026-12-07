@@ -47,7 +47,7 @@ If cost is the worry, say where the tokens go and how to spend fewer. code-buddy
 
 code-buddy is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add yeschan119/code-buddy`, then `/plugin install code-buddy@code-buddy`. There, each command takes a `code-buddy:` prefix, such as `/code-buddy:assign-agent-models`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
-Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/explain-how-it-works` and `/teach-the-work`, spawn Cursor subagents, some with per-role models, the rules load through a session-start hook, and `/loop` is a Cursor feature, so those parts may not work there.
+Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/explain-how-it-works` and `/explain`, spawn Cursor subagents, some with per-role models, the rules load through a session-start hook, and `/loop` is a Cursor feature, so those parts may not work there.
 
 ## Start a task
 
@@ -74,7 +74,7 @@ The default answer is to describe the task and let the matched manual run the ot
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/name-the-concept`](../name-the-concept/SKILL.md) |
 | Know how code works now, or where new code should live | [`/explain-how-it-works`](../explain-how-it-works/SKILL.md) |
 | Know why code is shaped this way, or where a number came from | [`/explain-why-it-is`](../explain-why-it-is/SKILL.md) |
-| Understand a change or subsystem, explained plainly | [`/teach-the-work`](../teach-the-work/SKILL.md) |
+| Understand a change or subsystem, explained plainly at your level (junior, mid, senior) | [`/explain`](../explain/SKILL.md) |
 | Catch up on their own recent work on a topic | [`/restore-recent-context`](../restore-recent-context/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/catch-me-up`](../catch-me-up/SKILL.md) |
 | Catch up like `/catch-me-up`, in a short subtitled video of slides, with the waiting calls as text under it | [`/catch-me-up-video`](../catch-me-up-video/SKILL.md) |
@@ -108,7 +108,7 @@ If a skill directory next to this one is missing from the table, read its frontm
 
 Close calls:
 
-- `/explain-how-it-works` explains what the code does. `/explain-why-it-is` explains the reasons. `/teach-the-work` runs one or both and explains the result plainly.
+- `/explain-how-it-works` explains what the code does. `/explain-why-it-is` explains the reasons. `/explain` runs one or both and explains the result plainly.
 - `/compete-parallel-drafts` gives every worker the same brief and merges the best parts. `/fan-out-workers` splits work into slices or a race and returns one report.
 - `/review-adversarially` reviews the diff. `/trace-change-impact` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `/restore-recent-context` rebuilds context across recent chats. `/catch-me-up` covers only this chat since the user's last message. Resuming one specific chat or branch is the resume-prior-work manual.
