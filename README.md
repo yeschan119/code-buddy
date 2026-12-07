@@ -15,13 +15,13 @@ flowchart TD
   C --> M[Match one of 22 manuals]
   M --> R["Read-only steps<br/>trace · investigate · design"]
   R --> A[One-page approval report]
-  A -->|user approves| G["unlock-code-edit<br/>design gate open"]
+  A -->|user approves| G["build<br/>build gate open"]
   G --> W["delegate-worker<br/>code · verification"]
   W --> D[Completion report]
   D -->|user approves| P["commit · push · PR<br/>open-pr manual"]
 
   subgraph Guards[PreToolUse hooks]
-    DG["design_gate.py<br/>blocks code edits until approval"]
+    DG["build_gate.py<br/>blocks code edits until approval"]
     BG["bash_guard.py<br/>blocks irreversible commands<br/>confirms git · rm · sudo"]
   end
   W -.checked by.-> DG
@@ -83,7 +83,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `rules/WORKER.md` | Rules every subagent reads first (no questions, no commit/PR without the operator's approval) |
 | | `rules/STYLE.md` | Naming, exception and logging standards. Not injected; read when designing or reviewing |
 | Manuals | `manuals/*.md` | 22 step lists matched to the request (fix-bug-with-evidence, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
-| Skills | `/code-buddy:unlock-code-edit` | Opens/locks the design approval gate: `on [minutes|run]` · `off` · `status` |
+| Skills | `/code-buddy:build` | Opens/locks the build approval gate: `on [minutes|run]` · `off` · `status` |
 | | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
 | | `/code-buddy:unlock-risky-gate` | Turns the dangerous-command gate (`danger`) or the test-file commit gate (`testfile`) on/off (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
@@ -92,12 +92,12 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands excluded), reminds Claude to pick a manual and name it on the reply's first line. Claude-only context; the user is asked nothing |
 | | `bash_guard.py` | Blocks irreversible commands and test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
-| | `design_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
+| | `build_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
 | Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:toggle-statusline` on/off |
 
 ## How it works
 
-**Design gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:unlock-code-edit on 30` and lock it again with `/code-buddy:unlock-code-edit off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
+**Build gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:build on 30` and lock it again with `/code-buddy:build off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
 
 **Completion report** — when a task that changed code or config ends, Claude reports with a fixed table (manual · changed files · verification · impact scope · remaining risks). If verification did not run, the report is titled "Unverified". Commit, push and PR are asked for separately, after the table.
 
@@ -112,7 +112,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
-**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/code-buddy:unlock-code-edit on run` keeps the design gate open with no expiry until `off` (design gate only).
+**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/code-buddy:build on run` keeps the build gate open with no expiry until `off` (build gate only).
 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 

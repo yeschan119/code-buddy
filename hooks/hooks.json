@@ -23,7 +23,7 @@
           },
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/design_gate.py\"",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/build_gate.py\"",
             "timeout": 5
           }
         ]
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/design_gate.py\"",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/build_gate.py\"",
             "timeout": 5
           }
         ]

@@ -23,7 +23,7 @@ flowchart TD
     I --> L
     J --> L
     L --> M{Approval table}
-    M -->|Approved| N[unlock-code-edit, then implement]
+    M -->|Approved| N[build, then implement]
     N --> K[Verify with a fresh delegate-worker and report]
 ```
 
@@ -31,7 +31,7 @@ The diagram shows the common routes. There are also manuals for pushing a metric
 
 ## The approval gate
 
-A manual that changes code stops after its read-only steps (trace, investigate, design) and shows you a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Nothing edits code, runs a migration, commits, or deploys before you approve. Approve the direction, and the agent opens the edit gate with `/code-buddy:unlock-code-edit` and implements exactly what you approved. Anything it suggests beyond that needs its own approval.
+A manual that changes code stops after its read-only steps (trace, investigate, design) and shows you a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Nothing edits code, runs a migration, commits, or deploys before you approve. Approve the direction, and the agent opens the edit gate with `/code-buddy:build` and implements exactly what you approved. Anything it suggests beyond that needs its own approval.
 
 To skip the stop for one task, say so in the prompt:
 
