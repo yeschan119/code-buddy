@@ -20,7 +20,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - Match the request to a manual (Manuals section). Run its read-only steps (trace, investigate, design), then stop before the first code edit.
 - Ask for approval with a one-page approval report (template below), written in the user's language like a report a manager signs off. Present it and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
-- Right after approval, open the design gate with **unlock-code-edit** (`design on 240`; `design on run` for **run-until-done**) and lock it with `design off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
+- Right after approval, open the build gate with **build** (`build on 240`; `build on run` for **run-until-done**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
 - Exception — never-block: when the user explicitly says to proceed without asking ("never-block", "묻지 말고 진행"), that instruction is the approval for that task, commits and PR included. Open the gate and run the manual end to end per **principle-proceed-on-reversible**. Still stop for the Autonomy "always pause" list.
 
 ### Approval report

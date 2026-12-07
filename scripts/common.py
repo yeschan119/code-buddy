@@ -47,8 +47,8 @@ def read_gate_expiry(gate_name, project_dir):
     except OSError:
         return 0
     if content == RUN_MODE:
-        # Run mode is design-only, even if someone writes "run" into a danger/testfile gate by hand.
-        return math.inf if gate_name == "design" else 0
+        # Run mode is build-only, even if someone writes "run" into a danger/testfile gate by hand.
+        return math.inf if gate_name == "build" else 0
     try:
         return int(content)
     except ValueError:

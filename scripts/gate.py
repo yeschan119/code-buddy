@@ -1,15 +1,15 @@
-"""Open/close code-buddy timed gates — usage: gate.py <design|danger|testfile> <on [minutes] | on run (design only) | off | status>"""
+"""Open/close code-buddy timed gates — usage: gate.py <build|danger|testfile> <on [minutes] | on run (build only) | off | status>"""
 import math
 import sys
 import time
 
 from common import RUN_MODE, gate_file, read_gate_expiry, resolve_project_dir
 
-GATE_LABELS = {"design": "Design approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate"}
-# Irreversible commands and test commits open briefly; the design bypass opens for a working session.
-DEFAULT_MINUTES = {"design": 30, "danger": 15, "testfile": 15}
+GATE_LABELS = {"build": "Build approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate"}
+# Irreversible commands and test commits open briefly; the build gate opens for a working session.
+DEFAULT_MINUTES = {"build": 30, "danger": 15, "testfile": 15}
 # Slash command that operates each gate.
-GATE_COMMANDS = {"design": "code-buddy:unlock-code-edit", "danger": "code-buddy:unlock-risky-gate danger",
+GATE_COMMANDS = {"build": "code-buddy:build", "danger": "code-buddy:unlock-risky-gate danger",
                  "testfile": "code-buddy:unlock-risky-gate testfile"}
 MAX_MINUTES = 480
 
@@ -57,9 +57,9 @@ def main(argv):
     if action == "on":
         minutes_text = argv[2] if len(argv) > 2 else str(DEFAULT_MINUTES[gate_name])
         if minutes_text == RUN_MODE:
-            # Only the design gate may stay open; danger and testfile stay short-lived by design.
-            if gate_name != "design":
-                raise SystemExit(f"x run mode is only for the design gate: {gate_name}")
+            # Only the build gate may stay open; danger and testfile stay short-lived by design.
+            if gate_name != "build":
+                raise SystemExit(f"x run mode is only for the build gate: {gate_name}")
             open_run_gate(gate_name, project_dir)
             return
         if not minutes_text.isdigit():

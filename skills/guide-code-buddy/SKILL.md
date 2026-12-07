@@ -56,7 +56,7 @@ The user just describes the task. [`RULES.md`](../../rules/RULES.md) is in conte
 A manual that changes code has an approval gate:
 
 - The agent runs the read-only steps (trace, investigate, design), then shows a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. It stops there.
-- After the user approves, the agent opens the edit gate with `/code-buddy:unlock-code-edit` and implements only the approved direction.
+- After the user approves, the agent opens the edit gate with `/code-buddy:build` and implements only the approved direction.
 - "never-block" or "묻지 말고 진행" in the prompt is the approval for that task, commits and PR included. The agent still stops before irreversible work: force-push to a shared branch, deploys, data deletion, customer messages.
 - Otherwise commit, push, PR, and merge each need explicit approval. Commit messages and PR descriptions are written in the user's language, in detail: changes, verification, and impact scope.
 
@@ -143,7 +143,7 @@ Principles are one-rule skills indexed in the Principles section of [`RULES.md`]
 |---|---|
 | The rules don't seem to apply | They load through a session-start hook. Start a new chat, and check that the plugin is installed and enabled. |
 | The agent stops at an approval table on every task | That's the work gate. Approve the table, or say "never-block" for a task that should run end to end. |
-| A hook blocked a code edit | The edit gate is closed. Go back to the approval table. After approval, the agent opens it with `/code-buddy:unlock-code-edit`. |
+| A hook blocked a code edit | The edit gate is closed. Go back to the approval table. After approval, the agent opens it with `/code-buddy:build`. |
 | A question got treated as the next step of the last task | Say "new task", or say "don't change any code yet" for a read-only question. |
 | A new model choice had no effect | The rule from `/assign-agent-models` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |

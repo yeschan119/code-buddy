@@ -1,4 +1,4 @@
-"""PreToolUse design gate — code files inside a git repo cannot be edited before user approval (gate open)."""
+"""PreToolUse build gate — code files inside a git repo cannot be edited before user approval (gate open)."""
 import os
 
 from common import emit_decision, find_repository_root, is_gate_open, read_payload, resolve_project_dir
@@ -43,7 +43,7 @@ def bash_write_targets(command):
 def main():
     payload = read_payload()
     project_dir = resolve_project_dir(payload)
-    if not find_repository_root(project_dir) or is_gate_open("design", project_dir):
+    if not find_repository_root(project_dir) or is_gate_open("build", project_dir):
         return
     tool_input = payload.get("tool_input") or {}
     tool_name = payload.get("tool_name") or ""
@@ -59,7 +59,7 @@ def main():
         return
     emit_decision("deny", "[code-buddy] Code edit blocked before approval: " + ", ".join(blocked[:MAX_LISTED_PATHS]) + ". "
                   "First follow the work gate in rules/RULES.md (match a manual → investigate → design → approval table) and get user approval. "
-                  "For a simple fix, the user opens it with /code-buddy:unlock-code-edit on [minutes]. Claude does not open the gate on its own.")
+                  "For a simple fix, the user opens it with /code-buddy:build on [minutes]. Claude does not open the gate on its own.")
 
 
 if __name__ == "__main__":
