@@ -2,7 +2,7 @@
 
 Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-how-work-flows.md#what-goes-in-a-prompt) handles the first. This page handles the second.
 
-code-buddy gives you four ways in. `/explain-how-it-works` explains what the code does now. `/explain-why-it-is` digs up the reasons it's shaped that way. `/teach-the-work` blends both into one explanation. `/restore-recent-context` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+code-buddy gives you four ways in. `/explain-how-it-works` explains what the code does now. `/explain-why-it-is` digs up the reasons it's shaped that way. `/explain` blends both into one explanation. `/restore-recent-context` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
 
 ![A detective studies a machine schematic with a magnifying glass while robots fetch case files; the evidence board behind her links clues under /explain-how-it-works and /explain-why-it-is.](./images/understanding.jpg)
 
@@ -34,18 +34,18 @@ Ask the question you actually have. [`/explain-how-it-works`](../../skills/expla
 
 The two compose naturally. `do why first then how` is a good prompt when you suspect the history explains the mess.
 
-## Actually understand it with `/teach-the-work`
+## Actually understand it with `/explain`
 
 ```text
-/teach-the-work me how this PR changes retries. convince me it fixes the cause and not the symptom.
+/explain how this PR changes retries. convince me it fixes the cause and not the symptom.
 ```
 
-[`/teach-the-work`](../../skills/teach-the-work/SKILL.md) is for when a summary isn't enough. It runs `/explain-how-it-works` and `/explain-why-it-is`, for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
+[`/explain`](../../skills/explain/SKILL.md) is for when a summary isn't enough. It runs `/explain-how-it-works` and `/explain-why-it-is`, for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. It asks your level first: junior gets analogies and every term unpacked, mid gets the real files, commands, and reasons, senior gets the decisions, the alternatives dropped, and the risks. Name the level to skip the question, as in `/explain senior how this PR changes retries`. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
 
 It works on the agent's own choices too:
 
 ```text
-/teach-the-work me why you implemented it this way and not with a queue. what did you trade off, and why?
+/explain why you implemented it this way and not with a queue. what did you trade off, and why?
 ```
 
 Teaching helps the agent as much as you. An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
