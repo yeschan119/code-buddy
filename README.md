@@ -176,6 +176,7 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | [`/code-buddy:compete-parallel-drafts`](./skills/compete-parallel-drafts/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`/code-buddy:fan-out-workers`](./skills/fan-out-workers/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/code-buddy:review-adversarially`](./skills/review-adversarially/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
+| [`/code-buddy:review-against-spec`](./skills/review-against-spec/SKILL.md) | you built from a spec and want the diff checked against it: requirements missing or partial, behavior nobody asked for, and requirements implemented wrong, each quoting the spec line. reports only. runs only when you type `/review-against-spec`. |
 | [`/code-buddy:capture-my-workstyle`](./skills/capture-my-workstyle/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`/code-buddy:build-bot-webhook-ui`](./skills/build-bot-webhook-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
 | [`/code-buddy:assign-agent-models`](./skills/assign-agent-models/SKILL.md) | you want to pick which models code-buddy uses per role. detects your models and writes a config rule. |

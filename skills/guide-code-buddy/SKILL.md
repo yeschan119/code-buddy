@@ -88,6 +88,7 @@ The default answer is to describe the task and let the matched manual run the ot
 | Get several attempts at one brief, merged into the best one | [`/compete-parallel-drafts`](../compete-parallel-drafts/SKILL.md) |
 | Run parallel checks over slices, or race workers, as cloud agents | [`/fan-out-workers`](../fan-out-workers/SKILL.md) |
 | Have different models review a diff and try to break it | [`/review-adversarially`](../review-adversarially/SKILL.md) |
+| Check a diff against the spec it was built from: missing, not asked for, implemented wrong | [`/review-against-spec`](../review-against-spec/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/test-first`](../test-first/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/apply-typescript-rules`](../apply-typescript-rules/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/purge-comments`](../purge-comments/SKILL.md) |
