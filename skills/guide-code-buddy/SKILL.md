@@ -87,7 +87,9 @@ The default answer is to describe the task and let the matched manual run the ot
 | Settle types and module shape before code that crosses a function boundary | [`/sketch-types-first`](../sketch-types-first/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/compete-parallel-drafts`](../compete-parallel-drafts/SKILL.md) |
 | Run parallel checks over slices, or race workers, as cloud agents | [`/fan-out-workers`](../fan-out-workers/SKILL.md) |
-| Have different models review a diff and try to break it | [`/review-adversarially`](../review-adversarially/SKILL.md) |
+| Get a diff reviewed without picking how: routes to the light, spec, or adversarial review by size and risk | [`/review`](../review/SKILL.md) |
+| Get a cheap review of a small change: correctness and repo standards side by side | [`/review-light`](../review-light/SKILL.md) |
+| Have subagents attack a diff from different lenses and keep only findings a run proves | [`/review-adversarially`](../review-adversarially/SKILL.md) |
 | Check a diff against the spec it was built from: missing, not asked for, implemented wrong | [`/review-against-spec`](../review-against-spec/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/test-first`](../test-first/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/apply-typescript-rules`](../apply-typescript-rules/SKILL.md) |
