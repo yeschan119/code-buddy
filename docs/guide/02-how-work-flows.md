@@ -36,10 +36,10 @@ A manual that changes code stops after its read-only steps (trace, investigate, 
 To skip the stop for one task, say so in the prompt:
 
 ```text
-never-block. add a --json flag, text output stays byte-identical, verify both.
+/code-buddy:never-block add a --json flag, text output stays byte-identical, verify both.
 ```
 
-"never-block" or "묻지 말고 진행" counts as approval for that task, commits and PR included. The agent still stops before anything irreversible, such as a force-push to a shared branch, a deploy, or deleting data.
+`/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행", counts as approval for that task, commits and PR included. The agent still stops before anything irreversible, such as a force-push to a shared branch, a deploy, or deleting data.
 
 Outside never-block, commit, push, opening a PR, and merging each need your explicit approval. "Go ahead" approves the implementation, not a commit.
 

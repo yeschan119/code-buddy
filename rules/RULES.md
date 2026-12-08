@@ -21,7 +21,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - Ask for approval with a one-page approval report (template below), written in the user's language like a report a manager signs off. Present it and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
 - Right after approval, open the build gate with **build** (`build on 240`; `build on run` for **run-until-done**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
-- Exception — never-block: when the user explicitly says to proceed without asking ("never-block", "묻지 말고 진행"), that instruction is the approval for that task, commits and PR included. Open the gate and run the manual end to end per **principle-proceed-on-reversible**. Still stop for the Autonomy "always pause" list.
+- Exception — never-block: when the user starts the prompt with `/code-buddy:never-block <task>` or ends it with 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요), that instruction is the approval for that task, commits and PR included. A mention anywhere else is not. The prompt hook then lets code edits, commit, push to a feature branch, and PR creation through for that session only; PR merge, pushing to the default branch, and any other push form still need explicit approval. Run the manual end to end per **principle-proceed-on-reversible**, and run `build off` when the task ends so the next task goes back through the work gate. Still stop for the Autonomy "always pause" list.
 
 ### Approval report
 ```markdown
@@ -94,6 +94,7 @@ Follow the existing style and limit changes to the requested scope. Naming, exce
 ## git · risky operations
 These win over any manual, skill, or `rules/WORKER.md` step that commits, pushes, opens, or merges a PR.
 - commit, push, PR, and merge each need explicit approval. "Go ahead" is not commit approval, and a confirmation prompt is not approval.
+- Exception — never-block: that instruction approves commit, push, and PR creation for the task. PR merge always needs explicit approval.
 - For a PR, ask first and show the base and commit list. Write commit messages and PR descriptions in the user's language, in detail (changes · verification · impact scope).
 - Deploys, migrations, production data, outbound messages, secrets, and permission changes only after approval. Remote servers are read-only by default.
 - Never print or commit passwords, tokens, or personal data. Don't revert others' changes; look at the target before deleting or overwriting.

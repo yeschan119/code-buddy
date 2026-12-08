@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -12,6 +13,9 @@ from pathlib import Path
 GATE_ROOT = Path.home() / ".claude" / "code-buddy" / "gates"
 # Gate file content for a gate that stays open until `off` (autonomous runs have no fixed length).
 RUN_MODE = "run"
+# Never-block autonomy: one state file per session (autonomy-<session>.unlock), so sessions never share or overwrite it.
+AUTONOMY_GATE = "autonomy"
+UNSAFE_NAME_CHARS = re.compile(r"[^A-Za-z0-9_-]")
 
 
 def read_payload():
@@ -57,6 +61,37 @@ def read_gate_expiry(gate_name, project_dir):
 
 def is_gate_open(gate_name, project_dir):
     return read_gate_expiry(gate_name, project_dir) > time.time()
+
+
+def write_gate(gate_name, project_dir, content):
+    path = gate_file(gate_name, project_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{content}\n")
+
+
+def autonomy_gate_name(session_id):
+    return f"{AUTONOMY_GATE}-{UNSAFE_NAME_CHARS.sub('_', session_id)}"
+
+
+def autonomy_files(project_dir):
+    return sorted(gate_file(AUTONOMY_GATE, project_dir).parent.glob(f"{AUTONOMY_GATE}-*.unlock"))
+
+
+def enable_autonomy(project_dir, session_id):
+    """Turn on never-block autonomy for this session only. The hooks read it directly, so no project-wide gate is opened."""
+    write_gate(autonomy_gate_name(session_id), project_dir, session_id)
+
+
+def is_autonomous(payload, project_dir):
+    """True only for a session that turned autonomy on."""
+    session_id = (payload.get("session_id") or "").strip()
+    return bool(session_id) and gate_file(autonomy_gate_name(session_id), project_dir).exists()
+
+
+def disable_autonomy(project_dir):
+    """Turn autonomy off for every session of the project. gate.py runs without a session id, so it cannot pick one."""
+    for path in autonomy_files(project_dir):
+        path.unlink(missing_ok=True)
 
 
 def emit_decision(decision, reason):
