@@ -161,7 +161,7 @@ def main():
             dangers.append("DROP/TRUNCATE SQL")
         if dangers:
             emit_decision("deny", f"[code-buddy] Irreversible command blocked by default: {', '.join(dangers)}. Explain the impact and "
-                                  "recovery to the user, and run it only after the user opens /code-buddy:unlock-risky-gate danger on [minutes].")
+                                  "recovery to the user, and run it only after the user opens /code-buddy:danger on [minutes].")
             return
 
     if any(is_pr_create_without_base(s["tokens"]) for s in segments):
@@ -176,7 +176,7 @@ def main():
         if test_files:
             listed = ", ".join(sorted(set(test_files))[:10])
             emit_decision("deny", f"[code-buddy] Test files are entering the commit: {listed}. Leave verification scripts you weren't asked for "
-                                  "out of the commit; if one is truly needed, report why and the user opens /code-buddy:unlock-risky-gate testfile on.")
+                                  "out of the commit; if one is truly needed, report why and the user opens /code-buddy:testfile on.")
             return
 
     confirms = [c for c in (find_confirm(s) for s in segments) if c]
