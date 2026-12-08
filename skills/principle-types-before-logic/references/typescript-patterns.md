@@ -1,6 +1,6 @@
 # TypeScript patterns
 
-Code examples for each rule in `SKILL.md`. The underlying principles are language-agnostic. See the **strict-types** and **guard-at-boundaries** principle skills.
+Code examples for each rule in `typescript.md`. The underlying principles are language-agnostic. See the **types-before-logic** and **guard-at-boundaries** principle skills.
 
 ## Branded types
 

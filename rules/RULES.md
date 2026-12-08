@@ -52,7 +52,7 @@ Read the leaf skill `skills/principle-<name>/SKILL.md` in full for any principle
 
 **Core**
 - **smallest-change**: refactoring, sizing a diff, tempted to add abstractions or layers. Bias to deletion and the smallest change that solves the problem.
-- **types-before-logic**: before writing logic, choose core types, data structures, and what concurrent actors share.
+- **types-before-logic**: before writing logic, choose core types, data structures, and what concurrent actors share; then make illegal states unrepresentable and parse external data at boundaries.
 - **redesign-as-foundational**: integrating a new requirement. Redesign as if it had been there from day one.
 - **test-the-premise**: two or more fixes sharing one premise failed the same gate. Write the premise down and test it directly.
 - **delete-before-adding**: sequencing an addition or rewrite. Remove dead weight first.
@@ -65,7 +65,6 @@ Read the leaf skill `skills/principle-<name>/SKILL.md` in full for any principle
 **Architecture**
 - **encode-domain-structure**: stateful or branchy logic. A state machine, typed model, or table instead of scattered conditionals.
 - **guard-at-boundaries**: validation, error handling, adapters. Guards at system boundaries, pure business logic inside.
-- **strict-types**: types and signatures. Make illegal states unrepresentable, parse external data at boundaries.
 - **idempotent-operations**: commands and loops that run amid crashes and retries. Converge to the same end state.
 - **migrate-then-delete-legacy**: a new internal API with old callers. Migrate and delete in one wave.
 - **split-shared-state**: concurrent actors might write the same thing. Eliminate the sharing first.

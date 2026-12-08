@@ -3,6 +3,7 @@ import math
 import os
 import re
 import subprocess
+import tempfile
 
 from common import emit_decision, is_autonomous, is_gate_open, read_gate_expiry, read_payload, resolve_project_dir
 from shell_parse import positional_args, split_segments
@@ -26,11 +27,28 @@ GH_TIERS = {("pr", "create"): SHIP, ("pr", "close"): SHIP, ("pr", "reopen"): SHI
 GH_REPO_FLAGS = {"-R", "--repo"}
 GH_API_WRITE_FLAGS = {"-f", "-F", "--field", "--raw-field", "--input"}
 PUBLISH_COMMANDS = {("twine", "upload"), ("cargo", "publish"), ("gem", "push"), ("poetry", "publish")}
-DOCKER_CONFIRM = {"up", "down", "stop", "restart", "rm", "rmi", "build", "kill"}
+DOCKER_TIERS = {**dict.fromkeys(("up", "down", "stop", "restart", "build"), LOCAL), **dict.fromkeys(("rm", "rmi", "kill"), ALWAYS)}
 PACKAGE_MANAGERS = {"npm", "pnpm", "yarn", "bun", "pip", "pip3", "uv"}
 PACKAGE_TIERS = dict.fromkeys(("install", "i", "add", "remove", "uninstall", "update", "upgrade", "ci"), LOCAL)
 PACKAGE_TIERS["publish"] = ALWAYS
 VERB_TIERS = {"rm": LOCAL, "chmod": LOCAL, "chown": LOCAL}
+# rm/chmod/chown whose every target sits in one of these pass: scratch files, not the user's.
+TEMP_DIRS = tuple({os.path.realpath(d) for d in ("/tmp", "/private/tmp", "/var/folders", tempfile.gettempdir())})
+# Flags that make `git branch` / `git tag` list instead of change. A listing flag switches the whole command to list mode.
+BRANCH_LIST_ONLY = {"-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", "--column", "--no-column",
+                    "--color", "--no-color", "-i", "--ignore-case", "--abbrev", "--no-abbrev", "--sort", "--format", "--omit-empty"}
+BRANCH_LIST_MODE = {"-l", "--list", "--show-current", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at"}
+TAG_LIST_MODE = {"-l", "--list", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "-v", "--verify"}
+REMOTE_READ = {"show", "get-url"}
+# Creating a fresh branch is the start of every task; the force forms can overwrite one.
+NEW_BRANCH_FLAGS = {"switch": {"-c", "--create"}, "checkout": {"-b"}}
+NEW_BRANCH_UNSAFE = {"-C", "-B", "-f", "--force", "--force-create", "--discard-changes", "--orphan"}
+# Tools that only run migrations, and runners whose `migrate`-shaped argument (migrate, db:migrate, ecto.migrate) runs one.
+MIGRATION_TOOLS = {"alembic", "flyway", "liquibase", "migrate", "goose", "dbmate"}
+MIGRATION_RUNNERS = {"python", "python3", "php", "rails", "rake", "bundle", "npx", "npm", "pnpm", "yarn", "bun", "bunx", "knex",
+                     "sequelize", "prisma", "typeorm", "diesel", "mix", "dotnet", "poetry", "uv", "make", "just", "task"}
+MIGRATION_ARG = re.compile(r"^(?:[\w-]+[:.])?migrat", re.I)
+GRAPHQL_MUTATION = re.compile(r"\bmutation\b")
 # Pushing straight to these is a merge without review, so it is never waived.
 DEFAULT_BRANCHES = {"main", "master"}
 # The only push autonomy waives: `git push [-u] [remote] [branch | HEAD | HEAD:branch]` to a non-default branch.
@@ -64,8 +82,10 @@ def find_git_danger(subcommand, args):
         return "git clean"
     if subcommand == "commit" and "--amend" in args:
         return "git commit --amend"
-    if subcommand in ("branch", "tag") and ({"-d", "-D", "--delete"} & set(args)):
-        return f"git {subcommand} delete"
+    if subcommand == "branch" and is_forced_branch_delete(args):
+        return "git branch force delete"
+    if subcommand == "tag" and ({"-d", "--delete"} & set(args) or "d" in short_flag_chars(args)):
+        return "git tag delete"
     if subcommand == "checkout" and ("--" in args or "." in args):
         return "discarding changes with git checkout"
     if subcommand == "restore" and ("--staged" not in args or "--worktree" in args):
@@ -73,6 +93,13 @@ def find_git_danger(subcommand, args):
     if subcommand == "stash" and args[:1] in (["drop"], ["clear"]):
         return "git stash delete"
     return None
+
+
+def is_forced_branch_delete(args):
+    flags = short_flag_chars(args)
+    deletes = "d" in flags or "--delete" in args
+    forced = "f" in flags or "--force" in args
+    return "D" in flags or deletes and forced
 
 
 def find_danger(tokens):
@@ -140,16 +167,41 @@ def unsafe_push(args, cwd):
     return None
 
 
+def is_git_listing(subcommand, args):
+    """`git branch` / `git tag` / `git remote` forms that only print."""
+    if not args:
+        return True
+    names = set()
+    for a in args:
+        if a.startswith("--") or not a.startswith("-") or re.fullmatch(r"-n\d*", a):
+            names.add(a.split("=", 1)[0])
+        else:
+            names.update("-" + c for c in a[1:])
+    if subcommand == "branch":
+        return bool(names & BRANCH_LIST_MODE) or names <= BRANCH_LIST_ONLY
+    if subcommand == "tag":
+        return bool(names & TAG_LIST_MODE) or any(re.fullmatch(r"-n\d*", a) for a in args) and len(args) == 1
+    # `git remote -v add …` runs add, so look past the verbose flag.
+    rest = [a for a in args if a not in ("-v", "--verbose")]
+    return not rest or rest[0] in REMOTE_READ
+
+
+def is_new_branch(subcommand, args):
+    return bool(NEW_BRANCH_FLAGS.get(subcommand, set()) & set(args)) and not NEW_BRANCH_UNSAFE & set(args)
+
+
 def classify_git(tokens, cwd):
     subcommand, args = split_git(tokens)
     if subcommand == "push":
         has_global_path = any(t in GIT_OPTIONS_WITH_VALUE for t in tokens[1:tokens.index("push")])
         reason = "git push to another repository" if has_global_path else unsafe_push(args, cwd)
         return (ALWAYS, reason) if reason else (SHIP, "git push")
+    if is_new_branch(subcommand, args):
+        return None
     tier = GIT_TIERS.get(subcommand)
     if tier:
         return tier, f"git {subcommand}"
-    if subcommand in ("branch", "tag", "remote") and [a for a in args if not a.startswith("--show")]:
+    if subcommand in ("branch", "tag", "remote") and not is_git_listing(subcommand, args):
         return LOCAL, f"git {subcommand} change"
     if subcommand == "stash" and args[:1] not in (["list"], ["show"]):
         return LOCAL, "git stash"
@@ -178,6 +230,15 @@ def gh_args(tokens):
     return args
 
 
+def is_graphql_query(args):
+    """A GraphQL call reads unless its query text says mutation. A query read from a file (@file, --input) can't be checked."""
+    if "--input" in args:
+        return False
+    queries = [args[i + 1].split("=", 1)[1] for i, a in enumerate(args[:-1])
+               if a in GH_API_WRITE_FLAGS and args[i + 1].startswith("query=")]
+    return bool(queries) and not any(q.startswith("@") or GRAPHQL_MUTATION.search(q) for q in queries)
+
+
 def classify_gh(tokens):
     args = gh_args(tokens)
     positional = positional_args(["gh", *args])
@@ -188,12 +249,29 @@ def classify_gh(tokens):
                 method = args[i + 1]
             elif a.startswith("-X") and len(a) > 2:
                 method = a[2:]
+        if positional[1:2] == ["graphql"]:
+            return None if is_graphql_query(args) else (ALWAYS, "gh api graphql write")
         writes = method and method.upper() != "GET" or any(a.split("=", 1)[0] in GH_API_WRITE_FLAGS for a in args)
         return (ALWAYS, "gh api write") if writes else None
     key = tuple(positional[:2])
     if key == ("pr", "close") and {"-d", "--delete-branch"} & set(args):
         return ALWAYS, "gh pr close --delete-branch"
     return (GH_TIERS[key], f"gh {key[0]} {key[1]}") if key in GH_TIERS else None
+
+
+def is_temp_only(args, cwd):
+    """Every target resolves under a temp directory. A variable or an unknown cwd (after `cd`) leaves it unknown."""
+    targets = [a for a in args if not a.startswith(("-", "+"))]
+    if cwd is None or not targets or any(c in a for a in targets for c in "$`*?"):
+        return False
+    resolved = [os.path.realpath(os.path.join(cwd, os.path.expanduser(a))) for a in targets]
+    return all(r.startswith(tuple(d + os.sep for d in TEMP_DIRS)) for r in resolved)
+
+
+def is_migration(verb, args):
+    if verb in MIGRATION_TOOLS:
+        return True
+    return verb in MIGRATION_RUNNERS and any(a in MIGRATION_TOOLS or MIGRATION_ARG.match(a) for a in args)
 
 
 def classify(segment, cwd):
@@ -204,18 +282,21 @@ def classify(segment, cwd):
     if segment["sudo"]:
         return ALWAYS, "sudo"
     if verb in VERB_TIERS:
-        return VERB_TIERS[verb], verb
+        target_args = args[1:] if verb in ("chmod", "chown") else args
+        return None if is_temp_only(target_args, cwd) else (VERB_TIERS[verb], verb)
     if verb == "git":
         return classify_git(tokens, cwd)
     if verb == "gh":
         return classify_gh(tokens)
     if (verb, args[0] if args else "") in PUBLISH_COMMANDS:
         return ALWAYS, f"{verb} {args[0]}"
-    if verb in ("docker", "docker-compose") and DOCKER_CONFIRM & set(args):
-        return ALWAYS, "docker " + " ".join(sorted(DOCKER_CONFIRM & set(args)))
+    docker_words = sorted(DOCKER_TIERS.keys() & set(args)) if verb in ("docker", "docker-compose") else []
+    if docker_words:
+        tier = ALWAYS if any(DOCKER_TIERS[w] == ALWAYS for w in docker_words) else LOCAL
+        return tier, "docker " + " ".join(docker_words)
     if verb in PACKAGE_MANAGERS and args[:1] and args[0] in PACKAGE_TIERS:
         return PACKAGE_TIERS[args[0]], f"{verb} {args[0]}"
-    if any("migrat" in a.lower() for a in tokens) or verb == "alembic":
+    if is_migration(verb, args):
         return ALWAYS, "DB migration"
     return classify_gate_command(tokens)
 
@@ -290,8 +371,8 @@ def main():
                 test_files += find_test_files_entering_commit(segment["tokens"], project_dir)
         if test_files:
             listed = ", ".join(sorted(set(test_files))[:10])
-            emit_decision("deny", f"[code-buddy] Test files are entering the commit: {listed}. Leave verification scripts you weren't asked for "
-                                  "out of the commit; if one is truly needed, report why and the user opens /code-buddy:testfile on.")
+            emit_decision("ask", f"[code-buddy] Test files are entering the commit: {listed}. Approve only if these tests were asked for; "
+                                 "verification scripts you weren't asked for stay out of the commit.")
             return
 
     run_mode = read_gate_expiry("build", project_dir) == math.inf

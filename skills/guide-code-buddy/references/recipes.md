@@ -5,8 +5,6 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 ## Understand
 
 - `read <thread>. restate the underlying issue in your own words, in plain english.`
-- `/restate-user-goal <long or messy ask>`
-- `/deepen-task-prompt <the prompt you're about to send>`
 - `investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `use /explain-how-it-works to understand <subsystem>. then use /explain-why-it-is to find out why it broke recently.`
 - `/restore-recent-context my work on <topic> from last week, then read <issue>.`
@@ -34,7 +32,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 ## Review and ship
 
 - `/review-adversarially the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
-- `/create-formal-verifier prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `/sync-formal-verifier`.
+- `/create-formal-verifier prove <property> holds in <module>, even when <steps> interleave or retry.` Rerun it after merges or refactors in that code.
 - `/fan-out-workers check every package under <dir> against its check script. one worker per package. one report.`
 - `open the pr. small ordered commits, evidence in the description.`
 - `babysit this pr. get it green.` For status only: `check on pr <number>. anything outstanding?`
@@ -48,4 +46,3 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `full autopilot on this queue. each item is independent.`
 - `autopilot these changes, but don't merge. i'll land them.`
 - `/learn-from-session capture what we learned so the next run doesn't repeat it.` It records lessons in `.claude/lessons.md`. Approve only skill edits that change a future decision.
-- `/say-it-plainly` restates the last reply in plain words.
