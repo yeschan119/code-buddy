@@ -58,6 +58,52 @@ function describe(tool: string, input: any): { summary: string; detail: string[]
   }
 }
 
+// 수정 항목 하나가 품는 diff 본문 줄 수의 상한 (@@ 머리말은 제외)
+const PATCH_MAX_LINES = 80
+// Code.source 는 탭·줄바꿈만 제어문자로 받는다: 그 밖의 문자가 하나라도 있으면 패널 트리 전체가 거부됨
+const CONTROL_CHARS = /[\x00-\x08\x0b-\x1f\x7f]/g
+const stripControls = (s: string) => s.replace(CONTROL_CHARS, '')
+const toCount = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+const hunkHeader = (oldStart: number, oldLines: number, newStart: number, newLines: number) =>
+  `@@ -${oldStart},${oldLines} +${newStart},${newLines} @@`
+
+// 도구 결과의 structuredPatch 를 화면에 그릴 unified diff 로 바꾼다 (없을 수 있음)
+function toPatch(result: unknown): { patch?: string; droppedLines: number } {
+  const hunks = (result as { structuredPatch?: unknown } | null | undefined)?.structuredPatch
+  if (!Array.isArray(hunks)) return { droppedLines: 0 }
+  const out: string[] = []
+  let room = PATCH_MAX_LINES
+  let droppedLines = 0
+  for (const h of hunks) {
+    const all: string[] = Array.isArray(h?.lines) ? h.lines.map((l: unknown) => stripControls(String(l))) : []
+    if (all.length === 0) continue
+    const kept = room > 0 ? all.slice(0, room) : []
+    droppedLines += all.length - kept.length
+    room -= kept.length
+    if (kept.length === 0) continue
+    // 헝크 중간에서 잘렸으면 남긴 줄로 줄 수를 다시 세어, 그래도 diff 로 읽히게 한다
+    const isCut = kept.length < all.length
+    let oldCount = isCut ? 0 : toCount(h.oldLines)
+    let newCount = isCut ? 0 : toCount(h.newLines)
+    if (isCut) {
+      for (const l of kept) {
+        if (l.startsWith('\\')) continue
+        if (l.startsWith('+')) newCount += 1
+        else if (l.startsWith('-')) oldCount += 1
+        else {
+          oldCount += 1
+          newCount += 1
+        }
+      }
+    }
+    out.push(hunkHeader(toCount(h.oldStart), oldCount, toCount(h.newStart), newCount), ...kept)
+  }
+  return out.length === 0 ? { droppedLines } : { patch: out.join('\n'), droppedLines }
+}
+
+// 최근 diff 가 패널을 차지해도 위에 남겨 둘 지난 기록의 줄 수
+const HISTORY_ROWS = 6
+
 const TITLES = { [RUN_PANE]: '⚙ 실행 과정', [EDIT_PANE]: '✎ 코드 수정' } as const
 
 async function openPanes($: Engine) {
@@ -143,9 +189,16 @@ export const register: Register = on => {
     const ran = await next(e)
     const isErrored = ran.deny !== undefined || ran.isError === true
     const text = ran.deny ?? (typeof ran.text === 'string' ? ran.text : '')
-    const out = isEdit(e.tool) && !isErrored ? [] : text.split('\n').filter(Boolean).slice(0, 8).map(l => '  ' + oneLine(l, 200))
+    const isEditOk = isEdit(e.tool) && !isErrored
+    const out = isEditOk ? [] : text.split('\n').filter(Boolean).slice(0, 8).map(l => '  ' + oneLine(l, 200))
+    const { patch, droppedLines } = isEditOk ? toPatch(ran.result) : { patch: undefined, droppedLines: 0 }
+    const more = droppedLines > 0 ? [`  … ${droppedLines}줄 더 있음`] : []
     await update($, entries, l =>
-      l.map(x => (x.id === entry.id ? { ...x, isRunning: false, isErrored, detail: [...x.detail, ...out] } : x)),
+      l.map(x =>
+        x.id === entry.id
+          ? { ...x, isRunning: false, isErrored, detail: [...x.detail, ...out, ...more], ...(patch ? { patch } : {}) }
+          : x,
+      ),
     )
     return ran
   }).catch(($, e, next) => next(e)) // 기록이 실패해도 도구 실행은 막지 않음
@@ -174,11 +227,15 @@ export const register: Register = on => {
 
   const pane = (id: string, kind: Entry['kind'], empty: string) => {
     on('ui.render', { component: 'Pane', requestId: id }, async ($, e) => {
-      const { Box, Text } = $.ui.resolve(e)
+      const { Box, Code, Text } = $.ui.resolve(e)
       const list = (await read($, entries)).filter(x => x.kind === kind)
       const room = Math.max(4, e.props.scroll?.bodyRows ?? 30)
+      // diff 는 patch 를 가진 가장 최근 항목만 그린다. 자리는 diff 에 먼저 주되 지난 기록 HISTORY_ROWS 줄은 남겨,
+      // 패널 맨 위에서 지난 기록과 diff 의 앞부분이 함께 보이게 한다 (나머지 diff 는 스크롤)
+      const patchDrawn = [...list].reverse().find(x => x.patch !== undefined)
+      const patchDrawnId = patchDrawn?.id
       const shown: Entry[] = []
-      let used = 0
+      let used = Math.min(lines(patchDrawn?.patch), Math.max(0, room - HISTORY_ROWS))
       for (const x of [...list].reverse()) {
         if (used >= room) break
         shown.unshift(x)
@@ -195,6 +252,9 @@ export const register: Register = on => {
               {x.detail.map(d => (
                 <Text dimColor wrap="truncate-end">{`   ${d}`}</Text>
               ))}
+              {x.id === patchDrawnId && x.patch !== undefined && (
+                <Code source={x.patch} format="diff" path={x.detail[0]} wrap="truncate-end" />
+              )}
             </Box>
           ))}
         </Box>
