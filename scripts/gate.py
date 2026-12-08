@@ -9,8 +9,7 @@ GATE_LABELS = {"build": "Build approval gate", "danger": "Dangerous command gate
 # Irreversible commands and test commits open briefly; the build gate opens for a working session.
 DEFAULT_MINUTES = {"build": 30, "danger": 15, "testfile": 15}
 # Slash command that operates each gate.
-GATE_COMMANDS = {"build": "code-buddy:build", "danger": "code-buddy:unlock-risky-gate danger",
-                 "testfile": "code-buddy:unlock-risky-gate testfile"}
+GATE_COMMANDS = {"build": "code-buddy:build", "danger": "code-buddy:danger", "testfile": "code-buddy:testfile"}
 MAX_MINUTES = 480
 
 
