@@ -70,6 +70,11 @@ The default answer is to describe the task and let the matched manual run the ot
 |---|---|
 | Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
 | Check that the agent understood their goal and the problem before it starts | [`/restate-user-goal`](../restate-user-goal/SKILL.md) |
+| Be interviewed about open product or scope decisions before any design or code | [`/grill-me`](../grill-me/SKILL.md) |
+| Be interviewed like `/grill-me` and have the project's glossary and ADRs written as decisions settle | [`/grill-with-docs`](../grill-with-docs/SKILL.md) |
+| Turn what the conversation settled into a spec file, with no new questions | [`/to-spec`](../to-spec/SKILL.md) |
+| Send a decision they can't answer alone to someone else as a questionnaire | [`/to-questionnaire`](../to-questionnaire/SKILL.md) |
+| Get outside facts from primary sources saved as a cited note in the repo | [`/research`](../research/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/deepen-task-prompt`](../deepen-task-prompt/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/name-the-concept`](../name-the-concept/SKILL.md) |
 | Know how code works now, or where new code should live | [`/explain-how-it-works`](../explain-how-it-works/SKILL.md) |
@@ -82,7 +87,10 @@ The default answer is to describe the task and let the matched manual run the ot
 | Settle types and module shape before code that crosses a function boundary | [`/sketch-types-first`](../sketch-types-first/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/compete-parallel-drafts`](../compete-parallel-drafts/SKILL.md) |
 | Run parallel checks over slices, or race workers, as cloud agents | [`/fan-out-workers`](../fan-out-workers/SKILL.md) |
-| Have different models review a diff and try to break it | [`/review-adversarially`](../review-adversarially/SKILL.md) |
+| Get a diff reviewed without picking how: routes to the light, spec, or adversarial review by size and risk | [`/review`](../review/SKILL.md) |
+| Get a cheap review of a small change: correctness and repo standards side by side | [`/review-light`](../review-light/SKILL.md) |
+| Have subagents attack a diff from different lenses and keep only findings a run proves | [`/review-adversarially`](../review-adversarially/SKILL.md) |
+| Check a diff against the spec it was built from: missing, not asked for, implemented wrong | [`/review-against-spec`](../review-against-spec/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/test-first`](../test-first/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/apply-typescript-rules`](../apply-typescript-rules/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/purge-comments`](../purge-comments/SKILL.md) |

@@ -4,6 +4,14 @@ One attempt at a hard design locks in the first shape the model thought of. `/sk
 
 The two most common design mistakes are taking the agent's first design and polishing a plan that no code has tested. This page fixes both. You plan through code. Prototypes answer the open questions, a README or tutorial sets the target, and the written plan comes last.
 
+## Settle the requirements with `/grill-me`
+
+```text
+/grill-me i want users to be able to cancel part of an order.
+```
+
+[`/grill-me`](../../skills/grill-me/SKILL.md) runs [`grilling`](../../skills/grilling/SKILL.md) before any design. It maps the request as a tree of decisions and asks every question it can answer now in one round, each with a recommended option. Facts it can look up, it looks up. When nothing is left open and you confirm, the matched manual starts from those decisions. [`/grill-with-docs`](../../skills/grill-with-docs/SKILL.md) also writes the project's `GLOSSARY.md` and ADRs as terms and decisions settle. [`/to-spec`](../../skills/to-spec/SKILL.md) turns the result into a spec file.
+
 ![Three robots draft competing bridge models at their own tables under /sketch-types-first, /compete-parallel-drafts, and /review-adversarially panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
 
 ## Settle the shape with `/sketch-types-first`
@@ -60,7 +68,7 @@ Reach for it when parallelism buys coverage or lets independent checks race. `/c
 /review-adversarially the whole branch, but skeptically. no nitpicks unless it's an actual bug or regression.
 ```
 
-[`/review-adversarially`](../../skills/review-adversarially/SKILL.md) gives the change and its intent to adversaries on the configured models, and each tries to break it with a run against the real code. Adversaries find different failures. A finding survives only when rerunning its command shows a failure that breaks the intent. The report lists every verified finding with the adversaries that found it, then what each adversary dropped and why, and applies nothing.
+[`/review-adversarially`](../../skills/review-adversarially/SKILL.md) gives the change and its intent to adversaries, one per lens (inputs and edges, state and concurrency, contracts and callers, intent vs behavior), and each tries to break it with a run against the real code. Adversaries find different failures. A finding survives only when rerunning its command shows a failure that breaks the intent. The report lists every verified finding with the adversaries that found it, then what each adversary dropped and why, and applies nothing.
 
 Read the Dropped list too. You can override the verdict.
 

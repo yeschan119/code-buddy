@@ -9,7 +9,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - First message → restate the user's goal and the smallest change that meets it. Open each subagent brief and final report with the goal.
 - Starting any agent → the first line of its kickoff is `Read <code-buddy root>/rules/WORKER.md before anything else.` Keep the rest to the goal and the task.
 - A fork you could settle by running something → prototype it per `manuals/prototype-to-decide.md` instead of asking.
-- Code → name the data shape first. Across a function boundary → **sketch-types-first**. Fan-out → **fan-out-workers**. Bakeoff → **compete-parallel-drafts**. Contested design or pre-merge review → **review-adversarially**.
+- Code → name the data shape first. Across a function boundary → **sketch-types-first**. Fan-out → **fan-out-workers**. Bakeoff → **compete-parallel-drafts**. Contested design → **review-adversarially**. Pre-merge review → **review**, which routes to review-light, review-against-spec, or review-adversarially.
 - Prose, your reply included → **remove-ai-tells**. Docs → **write-technical-docs**. Before review → **purge-comments**.
 - A number you measured → **benchmark-list**.
 - PR status → the **drive-pr-to-ready** manual. Landing a green stack → the **land-verified-stack** manual.
@@ -100,7 +100,7 @@ These win over any manual, skill, or `rules/WORKER.md` step that commits, pushes
 
 ## Subagents
 - Spawn `code-buddy:delegate-worker` for any subagent inside a manual step. Routed skills (**review-adversarially**, **fan-out-workers**) set their own type; respect it.
-- Pass file pointers, not inlined context, and an explicit model per role. `/code-buddy:assign-agent-models` writes the per-role lines that override these defaults: code, prose, and judgment `claude-opus-5-5-xhigh-fast`; trivial mechanical edits and verification `claude-opus-5-5-high-fast`; review panels one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`.
+- Pass file pointers, not inlined context, and an explicit model per role. `/code-buddy:assign-agent-models` writes the per-role lines that override these defaults: code, prose, and judgment `claude-opus-5-5-xhigh-fast`; trivial mechanical edits and verification `claude-opus-5-5-high-fast`; arena panels one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`; review lenses all on `claude-opus-5-5-xhigh-fast`.
 - Match the level to the job: start from the role's line or default, raise one step (up to xhigh) for the hardest or subtlest work, lower it for judgment and two or more steps for routine work. Code manuals read their own role line (`feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`).
 - Fable 5.2 runs outside a panel only when the user named it or two Opus xhigh runs of the same brief failed. Say which. No role runs above xhigh.
 - You own every subagent's work: review the diff and write your own summary. Give a retry or follow-up to a fresh subagent with the original brief and the prior report; resume one only when its checkout or running process is costly to move.
