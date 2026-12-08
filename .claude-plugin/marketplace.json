@@ -9,7 +9,7 @@
       "name": "code-buddy",
       "source": "./",
       "description": "Always-on rules with manuals and principles, build approval gate, dangerous-command guard, approval-first git, lesson memory",
-      "version": "0.2.7",
+      "version": "0.2.8",
       "category": "development"
     },
     {

@@ -93,7 +93,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on never-block autonomy for `/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
-| | `bash_guard.py` | Blocks irreversible commands and test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
+| | `bash_guard.py` | Blocks irreversible commands, asks before test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
 | | `build_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
 | Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:toggle-statusline` on/off |
 
@@ -107,12 +107,12 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 | Level | Command | How to allow |
 |---|---|---|
-| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, branch/tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:danger on [min]` |
-| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/code-buddy:testfile on [min]`, or never-block is on |
+| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, `branch -D` and tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:danger on [min]` |
 | Block | `gh pr create` without `--base` | Specify `--base` |
-| Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…`, `rm`, `chmod`, `chown`, package installs | Approve in the prompt — skipped while the build gate is in run mode or never-block is on |
+| Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…` (not `switch -c`/`checkout -b` or listing forms like `branch -a`, `remote -v`), `rm`, `chmod`, `chown` outside temp dirs, package installs, `docker up/down/stop/restart/build` | Approve in the prompt — skipped while the build gate is in run mode or never-block is on |
+| Confirm · ship | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | Approve in the prompt — skipped while `/code-buddy:testfile` or never-block is on |
 | Confirm · ship | `git commit`, `git push [-u] [remote] [branch]` to a feature branch, `gh pr create/close/reopen` | Approve in the prompt — skipped while never-block is on |
-| Confirm · always | `sudo`, `gh pr merge`, `git push` to the default branch, `gh repo`/`gh release` changes, `docker up/down…`, package publish, migrations | Approve in the confirmation prompt — never skipped |
+| Confirm · always | `sudo`, `gh pr merge`, `git push` to the default branch, `gh repo`/`gh release` changes, `gh api` writes and GraphQL mutations, `docker rm/rmi/kill`, package publish, running migrations (`alembic`, `manage.py migrate`, `db:migrate`…) | Approve in the confirmation prompt — never skipped |
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
