@@ -1,6 +1,6 @@
 {
   "name": "chat-sections",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "대화창에는 질문·답변만 남기고, 실행 과정과 코드 수정은 각자의 패널로 분리",
   "types": "./types/index.d.ts"
 }
