@@ -1,10 +1,10 @@
 ---
-name: model-check-states
-description: "Check one existing TLA+ model (a one-off check; to set up ongoing formal verification for a project, use create-formal-verifier) of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /model-check-states, or to show a bug as a path through states."
+name: check-tla-model
+description: "Check one existing TLA+ model (a one-off check; to set up ongoing formal verification for a project, use build-tla-verifier) of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart. The report gives the shortest path to each state that breaks a rule. Use for /check-tla-model, or to show a bug as a path through states."
 disable-model-invocation: true
 ---
 
-# model-check-states
+# check-tla-model
 
 The chart shows how a system moves between states, in the words of the person who reads it. That person, the reader, decides whether the behavior is right.
 

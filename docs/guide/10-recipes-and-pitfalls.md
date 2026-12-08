@@ -2,12 +2,12 @@
 
 Prompts worth copying, then the mistakes everyone makes once. Swap in your own paths and finish conditions. The recipes are deliberately informal. That's how they get typed in practice, and the skills read intent fine.
 
-![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading /explain-how-it-works, /test-first, and /loop above the counter.](./images/recipes.jpg)
+![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading /show-code-walkthrough, /test-first, and /loop above the counter.](./images/recipes.jpg)
 
 ## Understand an unfamiliar subsystem
 
 ```text
-use /explain-how-it-works first to understand how this initialization works. then use /explain-why-it-is to figure out why it broke recently.
+use /show-code-walkthrough first to understand how this initialization works. then use /show-design-rationale to figure out why it broke recently.
 ```
 
 Mechanics first, history second. Each skill's report tells you which sources it searched, so you know what the answer is grounded in.
@@ -39,7 +39,7 @@ Ask only after the design settles. The plan is the deliverable, and it names the
 ## Get a second opinion on a design
 
 ```text
-ask /compete-parallel-drafts for a second opinion on this thread and our approach
+ask /bake-off for a second opinion on this thread and our approach
 ```
 
 Your current design becomes one candidate among several, and the synthesis tells you whether the panel found something better or confirmed what you had. It costs little next to a design that is expensive to reverse.
@@ -79,7 +79,7 @@ repro this with /verify-<app>. if it repros on main, fix it and show me a video 
 ## Prove a property tests rarely reach
 
 ```text
-/create-formal-verifier the retry queue. a message must never be delivered twice.
+/build-tla-verifier the retry queue. a message must never be delivered twice.
 ```
 
 You get one property checked in every case within a stated scope, a counterexample in your code's terms if the code already breaks it, and a project skill the next agent runs on any change to that code.
@@ -144,7 +144,7 @@ You rarely need more words. You need the right name, and [the principles page](.
 
 ## The pitfalls
 
-- **Enumerating skills in the prompt.** "use /sketch-types-first then /compete-parallel-drafts then /review-adversarially" reorders steps the manual already sequences. State the goal and constraints. Name a skill only to override a default.
+- **Enumerating skills in the prompt.** "use /sketch-types-first then /bake-off then /review-adversarially" reorders steps the manual already sequences. State the goal and constraints. Name a skill only to override a default.
 - **A vague finish condition.** "make it better" gives `/loop` nothing to check. Give a command or artifact that can pass or fail.
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
 - **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or `/sketch-types-first` and pick from evidence.
@@ -153,7 +153,7 @@ You rarely need more words. You need the right name, and [the principles page](.
 - **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
 - **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `/benchmark-list` before the number goes anywhere.
 - **Correcting the same mistake by hand.** A correction in chat helps one run. `/prevent-repeat-mistakes` fixes the repo so no later run repeats it.
-- **Using `/compete-parallel-drafts` for coverage.** `/compete-parallel-drafts` repeats one design or code brief, then picks a base and grafts the best parts. `/fan-out-workers` partitions slices or declared race arms and aggregates one report.
+- **Using `/bake-off` for coverage.** `/bake-off` repeats one design or code brief, then picks a base and grafts the best parts. `/fan-out-workers` partitions slices or declared race arms and aggregates one report.
 - **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/review-adversarially` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
 - **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "omit the model field so the subagent inherits the parent chat model." [Setup](./01-setup.md) covers the roles.
 - **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.

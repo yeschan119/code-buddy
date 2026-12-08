@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Turn what the conversation already settled into a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. No interview, only synthesis. Use for /to-spec, usually after /grill-me or /grill-with-docs."
+description: "Turn what the conversation already settled into a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. No interview, only synthesis. Use for /to-spec, usually after /decision-tree-interview or /build-adr."
 disable-model-invocation: true
 ---
 

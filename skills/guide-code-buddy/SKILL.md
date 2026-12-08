@@ -27,8 +27,8 @@ Infer the need from the message and the conversation. A named situation, such as
 Check the state that changes the answer, and mention it only when it does:
 
 - No `~/.cursor/rules/code-buddy-models.mdc` means `/assign-agent-models` hasn't run for this user, so every role uses its default model.
-- No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-app-verifier` when the question is about proving a change works.
-- No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verifier` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, suggest rerunning it if the question touches that code.
+- No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/build-app-verifier` when the question is about proving a change works.
+- No formal verification skill in the project means no property is checked past what tests reach. Mention `/build-tla-verifier` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, suggest rerunning it if the question touches that code.
 
 When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
 
@@ -47,7 +47,7 @@ If cost is the worry, say where the tokens go and how to spend fewer. code-buddy
 
 code-buddy is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add yeschan119/code-buddy`, then `/plugin install code-buddy@code-buddy`. There, each command takes a `code-buddy:` prefix, such as `/code-buddy:assign-agent-models`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
-Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/explain-how-it-works` and `/explain`, spawn Cursor subagents, some with per-role models, the rules load through a session-start hook, and `/loop` is a Cursor feature, so those parts may not work there.
+Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/show-code-walkthrough` and `/explain`, spawn Cursor subagents, some with per-role models, the rules load through a session-start hook, and `/loop` is a Cursor feature, so those parts may not work there.
 
 ## Start a task
 
@@ -69,19 +69,19 @@ The default answer is to describe the task and let the matched manual run the ot
 | The user wants to | Skill |
 |---|---|
 | Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
-| Be interviewed about open product or scope decisions before any design or code | [`/grill-me`](../grill-me/SKILL.md) |
-| Be interviewed like `/grill-me` and have the project's glossary and ADRs written as decisions settle | [`/grill-with-docs`](../grill-with-docs/SKILL.md) |
+| Be interviewed about open product or scope decisions before any design or code | [`/decision-tree-interview`](../decision-tree-interview/SKILL.md) |
+| Be interviewed like `/decision-tree-interview` and have the project's glossary and ADRs written as decisions settle | [`/build-adr`](../build-adr/SKILL.md) |
 | Turn what the conversation settled into a spec file, with no new questions | [`/to-spec`](../to-spec/SKILL.md) |
 | Send a decision they can't answer alone to someone else as a questionnaire | [`/to-questionnaire`](../to-questionnaire/SKILL.md) |
 | Get outside facts from primary sources saved as a cited note in the repo | [`/research`](../research/SKILL.md) |
-| Know how code works now, or where new code should live | [`/explain-how-it-works`](../explain-how-it-works/SKILL.md) |
-| Know why code is shaped this way, or where a number came from | [`/explain-why-it-is`](../explain-why-it-is/SKILL.md) |
+| Know how code works now, or where new code should live | [`/show-code-walkthrough`](../show-code-walkthrough/SKILL.md) |
+| Know why code is shaped this way, or where a number came from | [`/show-design-rationale`](../show-design-rationale/SKILL.md) |
 | Understand a change or subsystem, explained plainly at your level (junior, mid, senior) | [`/explain`](../explain/SKILL.md) |
 | Catch up on their own recent work on a topic | [`/restore-recent-context`](../restore-recent-context/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/catch-me-up`](../catch-me-up/SKILL.md) |
 | Know what a small diff could break outside itself | [`/trace-change-impact`](../trace-change-impact/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`/sketch-types-first`](../sketch-types-first/SKILL.md) |
-| Get several attempts at one brief, merged into the best one | [`/compete-parallel-drafts`](../compete-parallel-drafts/SKILL.md) |
+| Get several attempts at one brief, merged into the best one | [`/bake-off`](../bake-off/SKILL.md) |
 | Run parallel checks over slices, or race workers, as cloud agents | [`/fan-out-workers`](../fan-out-workers/SKILL.md) |
 | Get a diff reviewed without picking how: routes to the light, spec, or adversarial review by size and risk | [`/review`](../review/SKILL.md) |
 | Get a cheap review of a small change: correctness and repo standards side by side | [`/review-light`](../review-light/SKILL.md) |
@@ -91,15 +91,15 @@ The default answer is to describe the task and let the matched manual run the ot
 | Strip comments before review, using a reviewer that didn't write them | [`/purge-comments`](../purge-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/remove-ai-tells`](../remove-ai-tells/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/write-technical-docs`](../write-technical-docs/SKILL.md) |
-| Give agents a scripted way to drive the app and prove behavior | [`/create-app-verifier`](../create-app-verifier/SKILL.md) |
+| Give agents a scripted way to drive the app and prove behavior | [`/build-app-verifier`](../build-app-verifier/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [`/sync-app-verifier`](../sync-app-verifier/SKILL.md) |
-| Formally verify a race, invariant, or other property that tests rarely reach | [`/create-formal-verifier`](../create-formal-verifier/SKILL.md) |
-| Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [`/model-check-states`](../model-check-states/SKILL.md) |
+| Formally verify a race, invariant, or other property that tests rarely reach | [`/build-tla-verifier`](../build-tla-verifier/SKILL.md) |
+| Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [`/check-tla-model`](../check-tla-model/SKILL.md) |
 | Vet a performance number before reporting or acting on it | [`/benchmark-list`](../benchmark-list/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [`/plan-large-change`](../plan-large-change/SKILL.md) |
 | Keep a decision log during a run, and review it afterward | [`/log-decisions`](../log-decisions/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [`/assign-agent-models`](../assign-agent-models/SKILL.md) |
-| Turn their own working habits into a personal style skill | [`/capture-my-workstyle`](../capture-my-workstyle/SKILL.md) |
+| Turn their own working habits into a personal style skill | [`/capture-my-work`](../capture-my-work/SKILL.md) |
 | Record what a session taught in `.claude/lessons.md` and get proposed skill edits | [`/learn-from-session`](../learn-from-session/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/prevent-repeat-mistakes`](../prevent-repeat-mistakes/SKILL.md) |
 | Find their way around code-buddy | `/guide-code-buddy` |
@@ -108,8 +108,8 @@ If a skill directory next to this one is missing from the table, read its frontm
 
 Close calls:
 
-- `/explain-how-it-works` explains what the code does. `/explain-why-it-is` explains the reasons. `/explain` runs one or both and explains the result plainly.
-- `/compete-parallel-drafts` gives every worker the same brief and merges the best parts. `/fan-out-workers` splits work into slices or a race and returns one report.
+- `/show-code-walkthrough` explains what the code does. `/show-design-rationale` explains the reasons. `/explain` runs one or both and explains the result plainly.
+- `/bake-off` gives every worker the same brief and merges the best parts. `/fan-out-workers` splits work into slices or a race and returns one report.
 - `/review-adversarially` reviews the diff. `/trace-change-impact` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `/restore-recent-context` rebuilds context across recent chats. `/catch-me-up` covers only this chat since the user's last message. Resuming one specific chat or branch is the handover manual.
 - `/plan-large-change` designs one rigorous run. The marathon manual drives one task to a finish condition.
@@ -156,7 +156,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 
 ## Make code-buddy my own
 
-- [`/capture-my-workstyle`](../capture-my-workstyle/SKILL.md) drafts a personal style skill from the user's own history, to use alongside the code-buddy rules.
+- [`/capture-my-work`](../capture-my-work/SKILL.md) drafts a personal style skill from the user's own history, to use alongside the code-buddy rules.
 - [`/learn-from-session`](../learn-from-session/SKILL.md) after a session records its lessons in `.claude/lessons.md` and proposes skill edits the user approves.
 - `write a skill for <workflow>` runs the write-skill manual. The eval-prompt-change manual tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.

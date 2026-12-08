@@ -1,10 +1,10 @@
 ---
-name: create-app-verifier
-description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-app-verifier, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+name: build-app-verifier
+description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /build-app-verifier, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
 disable-model-invocation: true
 ---
 
-# create-app-verifier
+# build-app-verifier
 
 In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in code-buddy skills to Claude Code.
 

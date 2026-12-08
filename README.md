@@ -31,7 +31,7 @@ flowchart TD
   subgraph Assets[Plugin contents]
     RU["rules/<br/>RULES · WORKER · STYLE"]
     MA[manuals/ 22]
-    SK["skills/ 41 + principles 23"]
+    SK["skills/ 40 + principles 23"]
     AG["agents/<br/>delegate-worker · comment-hunter"]
   end
 ```
@@ -89,7 +89,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `/code-buddy:testfile` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
 | | `/code-buddy:never-block <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:build off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | 58 more | 35 engineering skills and 23 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| | 57 more | 34 engineering skills and 23 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on never-block autonomy for `/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
@@ -122,7 +122,7 @@ Decisions are based on where a command **appears**. Text like `rm -rf` inside a 
 
 ## Manuals, skills and principles
 
-The manuals, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `model-check-states` and `manuals/scripts/watch-pr`.
+The manuals, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `check-tla-model` and `manuals/scripts/watch-pr`.
 
 There is no mode to start: describe the task and Claude matches a manual. Model roles: `/code-buddy:assign-agent-models` (writes `~/.claude/rules/code-buddy-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
 
@@ -162,24 +162,24 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | skill | use it when |
 |---|---|
 | [`/code-buddy:guide-code-buddy`](./skills/guide-code-buddy/SKILL.md) | you're new to code-buddy, or unsure which skill, manual, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/guide-code-buddy`. |
-| [`/code-buddy:grill-me`](./skills/grill-me/SKILL.md) | the request leaves product or scope decisions open and you want to be interviewed before any design or code. asks round by round with a recommended option per question, looks up facts itself instead of asking you, and stops when every decision is settled and you confirm. runs only when you type `/grill-me`; the matched manual runs [`grilling`](./skills/grilling/SKILL.md) on its own when requirements are unclear. |
-| [`/code-buddy:grill-with-docs`](./skills/grill-with-docs/SKILL.md) | you want the `/grill-me` interview, plus the project's `GLOSSARY.md` and ADRs written as terms and decisions settle, via [`domain-modeling`](./skills/domain-modeling/SKILL.md). runs only when you type `/grill-with-docs`. |
+| [`/code-buddy:decision-tree-interview`](./skills/decision-tree-interview/SKILL.md) | the request leaves product or scope decisions open and you want to be interviewed before any design or code. asks round by round with a recommended option per question, looks up facts itself instead of asking you, and stops when every decision is settled and you confirm. the matched manual also runs it on its own when requirements are unclear. |
+| [`/code-buddy:build-adr`](./skills/build-adr/SKILL.md) | you want what `/decision-tree-interview` does, plus the project's `GLOSSARY.md` and ADRs written as terms and decisions settle, via [`domain-modeling`](./skills/domain-modeling/SKILL.md). runs only when you type `/build-adr`. |
 | [`/code-buddy:to-spec`](./skills/to-spec/SKILL.md) | the interview is done and you want it as a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. no new questions. runs only when you type `/to-spec`. |
 | [`/code-buddy:to-questionnaire`](./skills/to-questionnaire/SKILL.md) | a decision needs someone else's knowledge. asks you only who it goes to and what you need back, then writes a markdown questionnaire for them. runs only when you type `/to-questionnaire`. |
 | [`/code-buddy:research`](./skills/research/SKILL.md) | a decision waits on outside facts. a background worker reads primary sources and saves cited findings as a markdown file in the repo. |
-| [`/code-buddy:explain-how-it-works`](./skills/explain-how-it-works/SKILL.md) | you want a walkthrough of how a subsystem works. |
-| [`/code-buddy:explain-why-it-is`](./skills/explain-why-it-is/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
+| [`/code-buddy:show-code-walkthrough`](./skills/show-code-walkthrough/SKILL.md) | you want a walkthrough of how a subsystem works. |
+| [`/code-buddy:show-design-rationale`](./skills/show-design-rationale/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
 | [`/code-buddy:restore-recent-context`](./skills/restore-recent-context/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
 | [`/code-buddy:catch-me-up`](./skills/catch-me-up/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
 | [`/code-buddy:trace-change-impact`](./skills/trace-change-impact/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
 | [`/code-buddy:sketch-types-first`](./skills/sketch-types-first/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
-| [`/code-buddy:compete-parallel-drafts`](./skills/compete-parallel-drafts/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
+| [`/code-buddy:bake-off`](./skills/bake-off/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`/code-buddy:fan-out-workers`](./skills/fan-out-workers/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/code-buddy:review`](./skills/review/SKILL.md) | you want a diff reviewed and don't want to pick how. routes by fixed rules: always `review-light`, plus `review-against-spec` when a spec exists, and `review-adversarially` instead of `review-light` for more than 10 files or 400 lines, risky areas (concurrency, money, auth, migrations, deletes), or when you ask for a heavy review. |
 | [`/code-buddy:review-light`](./skills/review-light/SKILL.md) | you want a cheap review of a small change: two readers side by side, one for correctness bugs and broken callers, one for the repo's documented rules plus a code-smell baseline. reads code, runs no repros. |
 | [`/code-buddy:review-adversarially`](./skills/review-adversarially/SKILL.md) | you have a diff and want subagents to try to break it, each from a different lens (inputs and edges, state and concurrency, contracts and callers, intent vs behavior), keeping only findings a run proves. |
 | [`/code-buddy:review-against-spec`](./skills/review-against-spec/SKILL.md) | you built from a spec and want the diff checked against it: requirements missing or partial, behavior nobody asked for, and requirements implemented wrong, each quoting the spec line. reports only. runs only when you type `/review-against-spec`. |
-| [`/code-buddy:capture-my-workstyle`](./skills/capture-my-workstyle/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
+| [`/code-buddy:capture-my-work`](./skills/capture-my-work/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`/code-buddy:assign-agent-models`](./skills/assign-agent-models/SKILL.md) | you want to pick which models code-buddy uses per role. detects your models and writes a config rule. |
 | [`/code-buddy:learn-from-session`](./skills/learn-from-session/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/code-buddy:prevent-repeat-mistakes`](./skills/prevent-repeat-mistakes/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
@@ -189,10 +189,10 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | [`/code-buddy:purge-comments`](./skills/purge-comments/SKILL.md) | strip comments before review; spawns Comment Hunter, fixes accepted findings, offers encodings for claimed constraints. |
 | [`/code-buddy:plan-large-change`](./skills/plan-large-change/SKILL.md) | no bundled manual fits. designs a rigorous, auditable manual for the task. |
 | [`/code-buddy:log-decisions`](./skills/log-decisions/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
-| [`/code-buddy:create-app-verifier`](./skills/create-app-verifier/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
+| [`/code-buddy:build-app-verifier`](./skills/build-app-verifier/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
 | [`/code-buddy:sync-app-verifier`](./skills/sync-app-verifier/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
-| [`/code-buddy:create-formal-verifier`](./skills/create-formal-verifier/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
-| [`/code-buddy:model-check-states`](./skills/model-check-states/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
+| [`/code-buddy:build-tla-verifier`](./skills/build-tla-verifier/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
+| [`/code-buddy:check-tla-model`](./skills/check-tla-model/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
 | [`/code-buddy:remove-ai-tells`](./skills/remove-ai-tells/SKILL.md) | you're cleaning up writing. removes AI tells. |
 | [`/code-buddy:write-technical-docs`](./skills/write-technical-docs/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
 

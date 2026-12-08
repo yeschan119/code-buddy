@@ -1,18 +1,18 @@
 # Design before you write code
 
-One attempt at a hard design locks in the first shape the model thought of. `/sketch-types-first` settles types and boundaries before implementation. `/compete-parallel-drafts` runs several attempts at the same brief and merges the best parts. `/review-adversarially` has other models try to break the result. When the job is coverage rather than design synthesis, `/fan-out-workers` fans out slices or races and aggregates their results.
+One attempt at a hard design locks in the first shape the model thought of. `/sketch-types-first` settles types and boundaries before implementation. `/bake-off` runs several attempts at the same brief and merges the best parts. `/review-adversarially` has other models try to break the result. When the job is coverage rather than design synthesis, `/fan-out-workers` fans out slices or races and aggregates their results.
 
 The two most common design mistakes are taking the agent's first design and polishing a plan that no code has tested. This page fixes both. You plan through code. Prototypes answer the open questions, a README or tutorial sets the target, and the written plan comes last.
 
-## Settle the requirements with `/grill-me`
+## Settle the requirements with `/decision-tree-interview`
 
 ```text
-/grill-me i want users to be able to cancel part of an order.
+/decision-tree-interview i want users to be able to cancel part of an order.
 ```
 
-[`/grill-me`](../../skills/grill-me/SKILL.md) runs [`grilling`](../../skills/grilling/SKILL.md) before any design. It maps the request as a tree of decisions and asks every question it can answer now in one round, each with a recommended option. Facts it can look up, it looks up. When nothing is left open and you confirm, the matched manual starts from those decisions. [`/grill-with-docs`](../../skills/grill-with-docs/SKILL.md) also writes the project's `GLOSSARY.md` and ADRs as terms and decisions settle. [`/to-spec`](../../skills/to-spec/SKILL.md) turns the result into a spec file.
+[`/decision-tree-interview`](../../skills/decision-tree-interview/SKILL.md) runs before any design. It maps the request as a tree of decisions and asks every question it can answer now in one round, each with a recommended option. Facts it can look up, it looks up. When nothing is left open and you confirm, the matched manual starts from those decisions. [`/build-adr`](../../skills/build-adr/SKILL.md) also writes the project's `GLOSSARY.md` and ADRs as terms and decisions settle. [`/to-spec`](../../skills/to-spec/SKILL.md) turns the result into a spec file.
 
-![Three robots draft competing bridge models at their own tables under /sketch-types-first, /compete-parallel-drafts, and /review-adversarially panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
+![Three robots draft competing bridge models at their own tables under /sketch-types-first, /bake-off, and /review-adversarially panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
 
 ## Settle the shape with `/sketch-types-first`
 
@@ -20,17 +20,17 @@ The two most common design mistakes are taking the agent's first design and poli
 /sketch-types-first design the import pipeline before writing any code. i care most about how callers use it.
 ```
 
-[`/sketch-types-first`](../../skills/sketch-types-first/SKILL.md) traces every system the change touches first. Then it sketches two different shapes, each with types, signatures, and module boundaries, and picks the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. For a large or contested design, it runs `/compete-parallel-drafts` instead of sketching alone. If you want to see the design before any code, say so in the prompt.
+[`/sketch-types-first`](../../skills/sketch-types-first/SKILL.md) traces every system the change touches first. Then it sketches two different shapes, each with types, signatures, and module boundaries, and picks the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. For a large or contested design, it runs `/bake-off` instead of sketching alone. If you want to see the design before any code, say so in the prompt.
 
 The design isn't sacred once code starts. If the same workaround keeps coming back, `/sketch-types-first` redesigns instead of patching around it.
 
-## Fan out attempts with `/compete-parallel-drafts`
+## Fan out attempts with `/bake-off`
 
 ```text
-/compete-parallel-drafts take my prompt to the arena verbatim. i want to compare their proposals with yours.
+/bake-off take my prompt to the arena verbatim. i want to compare their proposals with yours.
 ```
 
-[`/compete-parallel-drafts`](../../skills/compete-parallel-drafts/SKILL.md) is the general tool underneath. N subagents attempt the same design or code brief in parallel, each writing to its own worktree or directory. A read-only judge from a different model vendor scores every candidate against a rubric. When no model from another vendor can run, the coordinator skips the judge and picks the base itself. The coordinator reads each candidate end to end, picks a base, grafts in the best ideas from the losers, and verifies the result.
+[`/bake-off`](../../skills/bake-off/SKILL.md) is the general tool underneath. N subagents attempt the same design or code brief in parallel, each writing to its own worktree or directory. A read-only judge from a different model vendor scores every candidate against a rubric. When no model from another vendor can run, the coordinator skips the judge and picks the base itself. The coordinator reads each candidate end to end, picks a base, grafts in the best ideas from the losers, and verifies the result.
 
 ```mermaid
 flowchart LR
@@ -49,7 +49,7 @@ flowchart LR
 The panel comes from your [`/assign-agent-models`](../../skills/assign-agent-models/SKILL.md) configuration, and you can adjust it per task. Ask for more candidates when the decision matters, fewer when it doesn't:
 
 ```text
-/compete-parallel-drafts this, 5 candidates. the cache key format is expensive to change later.
+/bake-off this, 5 candidates. the cache key format is expensive to change later.
 ```
 
 ## Cover slices and races with `/fan-out-workers`
@@ -60,7 +60,7 @@ The panel comes from your [`/assign-agent-models`](../../skills/assign-agent-mod
 
 [`/fan-out-workers`](../../skills/fan-out-workers/SKILL.md) fans N workers across independent slices, coverage matrices, gauntlet lanes, exploration partitions, or declared race arms. Each worker gets its own scope and check, then reports `PASS`, `ISSUES`, or `BLOCKED`. The parent waits for the workers and returns one compact report with any gaps or dropouts.
 
-Reach for it when parallelism buys coverage or lets independent checks race. `/compete-parallel-drafts` gives every worker the same design or code brief, then picks a base and grafts the best parts. `/fan-out-workers` covers slices or runs a race with a selection rule declared up front. It does not use the base-selection and grafting ceremony.
+Reach for it when parallelism buys coverage or lets independent checks race. `/bake-off` gives every worker the same design or code brief, then picks a base and grafts the best parts. `/fan-out-workers` covers slices or runs a race with a selection rule declared up front. It does not use the base-selection and grafting ceremony.
 
 ## Break it with `/review-adversarially`
 
@@ -123,8 +123,8 @@ plan the migration of our ui library to the new styling system. small verifiable
 You might be wondering whether every change needs this. No. Most changes need none of it. A rough ladder:
 
 - A small, finished change you're unsure about needs `/review-adversarially` alone.
-- A change that crosses function boundaries or moves ownership earns `/sketch-types-first`, which brings `/compete-parallel-drafts` with it when the design is large or contested.
-- A standalone decision where independent attempts would help, like naming, formats, or an algorithm, is `/compete-parallel-drafts` directly.
+- A change that crosses function boundaries or moves ownership earns `/sketch-types-first`, which brings `/bake-off` with it when the design is large or contested.
+- A standalone decision where independent attempts would help, like naming, formats, or an algorithm, is `/bake-off` directly.
 - A coverage matrix, set of parallel checks, or race with declared arms is `/fan-out-workers`.
 - An open question you could answer by running something, like a layout, a timing, or an approach, gets a prototype, not a debate.
 - A contested design that's expensive to reverse gets `/sketch-types-first`, then `/review-adversarially` before shipping.

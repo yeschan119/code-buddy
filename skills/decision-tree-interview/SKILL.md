@@ -1,9 +1,9 @@
 ---
-name: grilling
-description: "Interview the user round by round about a plan, feature, or idea until every decision it hangs on is settled, before any design or code. Use for /grilling, 'grill me', '인터뷰', '요구사항 정리', or when a request leaves product or scope decisions open."
+name: decision-tree-interview
+description: "Interview the user round by round about a plan, feature, or idea until every decision it hangs on is settled, before any design or code. Use for /decision-tree-interview, 'grill me', '인터뷰', '요구사항 정리', or when a request leaves product or scope decisions open."
 ---
 
-# grilling
+# decision-tree-interview
 
 In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in code-buddy skills to Claude Code.
 
