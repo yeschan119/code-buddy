@@ -87,18 +87,19 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
 | | `/code-buddy:danger` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status` (user only) |
 | | `/code-buddy:testfile` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
+| | `/code-buddy:never-block <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:build off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
 | | 67 more | Engineering skills and 24 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
-| | `prompt_reminder.py` | On each prompt (slash commands excluded), reminds Claude to pick a manual and name it on the reply's first line. Claude-only context; the user is asked nothing |
+| | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on never-block autonomy for `/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
 | | `bash_guard.py` | Blocks irreversible commands and test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
 | | `build_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
 | Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:toggle-statusline` on/off |
 
 ## How it works
 
-**Build gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:build on 30` and lock it again with `/code-buddy:build off` when done. Say "never-block" / "묻지 말고 진행" to run a task end to end without approvals (irreversible actions still stop).
+**Build gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:build on 30` and lock it again with `/code-buddy:build off` when done. Start the prompt with `/code-buddy:never-block <task>`, or end it with "묻지 말고 진행", and the prompt hook lets code edits through for that one session (other sessions stay locked), so the task runs end to end: commit, a plain push to a feature branch, and PR creation stop asking as well, while PR merge, pushing to the default branch, other push forms, `sudo` and the other irreversible actions still stop. Mentioning the phrase anywhere else does not turn it on.
 
 **Completion report** — when a task that changed code or config ends, Claude reports with a fixed table (manual · changed files · verification · impact scope · remaining risks). If verification did not run, the report is titled "Unverified". Commit, push and PR are asked for separately, after the table.
 
@@ -107,13 +108,15 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | Level | Command | How to allow |
 |---|---|---|
 | Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, branch/tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:danger on [min]` |
-| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/code-buddy:testfile on [min]` |
+| Block | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | `/code-buddy:testfile on [min]`, or never-block is on |
 | Block | `gh pr create` without `--base` | Specify `--base` |
-| Confirm | `git commit/push/merge/rebase/reset/switch/checkout/pull…`, `gh pr create/merge`, `docker up/down…`, `rm`, `chmod`, `sudo`, package installs, migrations | Approve in the confirmation prompt |
+| Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…`, `rm`, `chmod`, `chown`, package installs | Approve in the prompt — skipped while the build gate is in run mode or never-block is on |
+| Confirm · ship | `git commit`, `git push [-u] [remote] [branch]` to a feature branch, `gh pr create/close/reopen` | Approve in the prompt — skipped while never-block is on |
+| Confirm · always | `sudo`, `gh pr merge`, `git push` to the default branch, `gh repo`/`gh release` changes, `docker up/down…`, package publish, migrations | Approve in the confirmation prompt — never skipped |
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
-**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/code-buddy:build on run` keeps the build gate open with no expiry until `off` (build gate only).
+**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/code-buddy:build on run` keeps the build gate open with no expiry until `off` (build gate only). A never-block prompt also writes `autonomy-<session>.unlock`, which applies to that one session; `/code-buddy:build off` ends it.
 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 

@@ -38,7 +38,7 @@ A prompt states the intent and the check for done. The manual supplies the steps
 
 ## Before stepping away
 
-- Say "im going to bed" or "im stepping away" so the agent keeps going. Add "never-block" so it skips the approval gate for this task.
+- Say "im going to bed" or "im stepping away" so the agent keeps going. Start the prompt with `/code-buddy:never-block` so it skips the approval gate for this task.
 - Write done as checks every iteration can run, and give `/loop` that predicate.
 - Ask for a fresh worktree off a named base.
 - Pre-answer what the agent would stop for, such as "don't ask me before committing".

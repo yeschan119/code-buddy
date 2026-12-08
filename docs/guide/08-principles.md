@@ -61,7 +61,7 @@ The verification principles define what counts as proof:
 The delegation principles keep parallel work sane:
 
 - [offload-bulk-context](../../skills/principle-offload-bulk-context/SKILL.md) routes bulk reading to subagents and keeps findings in the main chat.
-- [proceed-on-reversible](../../skills/principle-proceed-on-reversible/SKILL.md) proceeds on reversible work and presents the result. It applies only when you opt in with "never-block".
+- [proceed-on-reversible](../../skills/principle-proceed-on-reversible/SKILL.md) proceeds on reversible work and presents the result. It applies only when you opt in with `/code-buddy:never-block`.
 
 And one meta principle:
 

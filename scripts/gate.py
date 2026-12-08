@@ -1,11 +1,13 @@
-"""Open/close code-buddy timed gates — usage: gate.py <build|danger|testfile> <on [minutes] | on run (build only) | off | status>"""
+"""Open/close code-buddy gates — usage: gate.py <build|danger|testfile> <on [minutes] | on run (build only) | off | status> | gate.py autonomy <off|status>"""
 import math
 import sys
 import time
 
-from common import RUN_MODE, gate_file, read_gate_expiry, resolve_project_dir
+from common import (AUTONOMY_GATE, RUN_MODE, autonomy_files, disable_autonomy, gate_file, read_gate_expiry,
+                    resolve_project_dir, write_gate)
 
-GATE_LABELS = {"build": "Build approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate"}
+GATE_LABELS = {"build": "Build approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate",
+               AUTONOMY_GATE: "Never-block autonomy"}
 # Irreversible commands and test commits open briefly; the build gate opens for a working session.
 DEFAULT_MINUTES = {"build": 30, "danger": 15, "testfile": 15}
 # Slash command that operates each gate.
@@ -17,17 +19,13 @@ def open_gate(gate_name, project_dir, minutes):
     if not 1 <= minutes <= MAX_MINUTES:
         raise SystemExit(f"x minutes must be between 1 and {MAX_MINUTES}: {minutes}")
     expiry = int(time.time()) + minutes * 60
-    path = gate_file(gate_name, project_dir)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"{expiry}\n")
+    write_gate(gate_name, project_dir, expiry)
     print(f"🔓 {GATE_LABELS[gate_name]} open for {minutes} min (expires {time.strftime('%H:%M', time.localtime(expiry))})"
           f" — when done, /{GATE_COMMANDS[gate_name]} off")
 
 
 def open_run_gate(gate_name, project_dir):
-    path = gate_file(gate_name, project_dir)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"{RUN_MODE}\n")
+    write_gate(gate_name, project_dir, RUN_MODE)
     print(f"🔓 {GATE_LABELS[gate_name]} open in run mode (no expiry) — when the run ends, /{GATE_COMMANDS[gate_name]} off")
 
 
@@ -48,11 +46,28 @@ def print_status(gate_name, project_dir):
         print(f"🔒 {GATE_LABELS[gate_name]} locked")
 
 
+def run_autonomy(action, project_dir):
+    """Autonomy turns on only from the user's prompt, so only off and status are commands."""
+    label = GATE_LABELS[AUTONOMY_GATE]
+    if action == "on":
+        raise SystemExit(f"x {label} turns on only from /code-buddy:never-block or a prompt ending with 묻지 말고 진행")
+    if action == "off":
+        disable_autonomy(project_dir)
+        print(f"🔒 {label} off")
+        return
+    sessions = [path.read_text().strip() for path in autonomy_files(project_dir)]
+    print(f"🔓 {label} on for session {', '.join(sessions)}" if sessions else f"🔒 {label} off")
+
+
 def main(argv):
-    if len(argv) < 2 or argv[0] not in GATE_LABELS or argv[1] not in ("on", "off", "status"):
+    max_args = 3 if argv[1:2] == ["on"] else 2
+    if not 2 <= len(argv) <= max_args or argv[0] not in GATE_LABELS or argv[1] not in ("on", "off", "status"):
         raise SystemExit(__doc__)
     gate_name, action = argv[0], argv[1]
     project_dir = resolve_project_dir({})
+    if gate_name == AUTONOMY_GATE:
+        run_autonomy(action, project_dir)
+        return
     if action == "on":
         minutes_text = argv[2] if len(argv) > 2 else str(DEFAULT_MINUTES[gate_name])
         if minutes_text == RUN_MODE:
@@ -66,6 +81,8 @@ def main(argv):
         open_gate(gate_name, project_dir, int(minutes_text))
     elif action == "off":
         close_gate(gate_name, project_dir)
+        if gate_name == "build":
+            disable_autonomy(project_dir)
     else:
         print_status(gate_name, project_dir)
 
