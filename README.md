@@ -1,6 +1,6 @@
 # Code Buddy <sub>for software architects</sub>
 
-> A Claude Code plugin: always-on rules, 22 work manuals, a design-approval gate, a risky-command guard, approval-first git, and lesson memory
+> A Claude Code plugin: always-on rules, 22 work manuals, a build approval gate, a risky-command guard, approval-first git, and lesson memory
 
 Install it once and every repo gets the same development rules and safety rails. Unlike feature-heavy orchestration plugins, it keeps only what you actually use every day — **DRY · KISS · YAGNI**.
 
