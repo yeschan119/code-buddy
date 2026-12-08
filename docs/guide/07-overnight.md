@@ -32,12 +32,12 @@ Walk through what each line buys you:
 - "done means..." turns the goal into checks every iteration can run.
 - "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
 - `/code-buddy:never-block` at the start is your approval for this task, commits and PR included, so the agent skips the approval table and the commit prompts. It has to lead the prompt; the word "never-block" in the middle of a sentence does nothing. It still stops before anything irreversible, such as a deploy, a force-push to a shared branch, or deleting data.
-- `/loop` is Cursor's built-in wake mechanism, not a code-buddy skill. The [run-until-done manual](../../manuals/run-until-done.md) uses it to re-check the finish condition on events or a heartbeat.
+- `/loop` is Cursor's built-in wake mechanism, not a code-buddy skill. The [marathon manual](../../manuals/marathon.md) uses it to re-check the finish condition on events or a heartbeat.
 - The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
 
 Because you'll review this work after stepping away, the rules route it through [`/plan-large-change`](../../skills/plan-large-change/SKILL.md), which designs the run's phases before any code and wires in the decision log.
 
-To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart Cursor. The [pause-work-safely manual](../../manuals/pause-work-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the [resume-prior-work manual](../../manuals/resume-prior-work.md). Saying "keep going" never triggers a pause.
+To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart Cursor. The [checkpoint manual](../../manuals/checkpoint.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the [handover manual](../../manuals/handover.md). Saying "keep going" never triggers a pause.
 
 ## What the loop does all night
 
@@ -73,13 +73,13 @@ For a quick status instead of an audit, run [`/catch-me-up`](../../skills/catch-
 
 The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two manuals and one skill scale the same trust up.
 
-[autopilot-merge](../../manuals/autopilot-merge.md) runs a queue of independent PRs to merged. Each PR gets one owner agent that carries it from build through merge, and no owner merges on its own verdict. A swarm of fresh verifiers checks the owner's code-ready head. A later rebase or minor fix gets one fresh verifier, and only new behavior or a large new diff calls the full swarm again. Only a clean verdict on the patch that merges authorizes the merge:
+[auto-merge](../../manuals/auto-merge.md) runs a queue of independent PRs to merged. Each PR gets one owner agent that carries it from build through merge, and no owner merges on its own verdict. A swarm of fresh verifiers checks the owner's code-ready head. A later rebase or minor fix gets one fresh verifier, and only new behavior or a large new diff calls the full swarm again. Only a clean verdict on the patch that merges authorizes the merge:
 
 ```text
 full autopilot on this queue. each item is independent. i want them merged by morning.
 ```
 
-[autopilot-stack-prs](../../manuals/autopilot-stack-prs.md) is autopilot-merge without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over autopilot-merge when you want your own eyes on the work before anything merges:
+[auto-pr](../../manuals/auto-pr.md) is auto-merge without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over auto-merge when you want your own eyes on the work before anything merges:
 
 ```text
 autopilot these five changes, but don't merge. i'll land them in the morning.
@@ -99,13 +99,13 @@ A few habits help:
 
 - Give each body of work its own Project, such as a feature, a migration, a perf push, or a tech-debt cleanup. Several can run side by side.
 - Drag related chats into the Project, finished ones included. They become context for every agent in it.
-- Give each PR a verification swarm before it merges, and let autopilot-stack-prs or autopilot-merge carry the queue.
+- Give each PR a verification swarm before it merges, and let auto-pr or auto-merge carry the queue.
 - Ask the coordinator for a plan backed by data, and have it answer open questions with prototypes before it asks you.
 
 One prompt can carry a whole Project, from research through execution:
 
 ```text
-refactor this repo so its architecture is more agent friendly. use /prevent-repeat-mistakes and /sketch-types-first on past commits and review comments to find the mistakes agents make most here. use /restore-recent-context for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with autopilot-stack-prs or autopilot-merge, and ask me which.
+refactor this repo so its architecture is more agent friendly. use /prevent-repeat-mistakes and /sketch-types-first on past commits and review comments to find the mistakes agents make most here. use /restore-recent-context for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with auto-pr or auto-merge, and ask me which.
 ```
 
 ## Let loops start themselves

@@ -9,7 +9,7 @@ REMINDER = (
     "[code-buddy] If this message asks for work (a code change, an investigation or diagnosis, a PR), "
     "pick one manual from the Manuals table in code-buddy's rules/RULES.md (code-buddy root is in the session context) "
     "and state it on the first line of your reply, written in the user's language, "
-    "e.g. `Manual: fix-bug-with-evidence`. If none fits, use plan-large-change. "
+    "e.g. `Manual: debug-with-proof`. If none fits, use plan-large-change. "
     "Skip this for chat or a simple question. Code changes still go through the work gate."
 )
 # A slash command is one token like /name or /plugin:name; a path such as /Users/x.py is not.

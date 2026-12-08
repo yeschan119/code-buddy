@@ -31,7 +31,7 @@ flowchart TD
   subgraph Assets[Plugin contents]
     RU["rules/<br/>RULES · WORKER · STYLE"]
     MA[manuals/ 22]
-    SK["skills/ 37 + principles 24"]
+    SK["skills/ 41 + principles 23"]
     AG["agents/<br/>delegate-worker · comment-hunter"]
   end
 ```
@@ -82,14 +82,14 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | Rules | `rules/RULES.md` | Always-on rules: non-negotiables, work gate (approval before code), autonomy, principle index, verification, git & risky operations, subagents, reply style, manual index. Injected at session start |
 | | `rules/WORKER.md` | Rules every subagent reads first (no questions, no commit/PR without the operator's approval) |
 | | `rules/STYLE.md` | Naming, exception and logging standards. Not injected; read when designing or reviewing |
-| Manuals | `manuals/*.md` | 22 step lists matched to the request (fix-bug-with-evidence, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
+| Manuals | `manuals/*.md` | 22 step lists matched to the request (debug-with-proof, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
 | Skills | `/code-buddy:build` | Opens/locks the build approval gate: `on [minutes|run]` · `off` · `status` |
 | | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
 | | `/code-buddy:danger` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status` (user only) |
 | | `/code-buddy:testfile` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
 | | `/code-buddy:never-block <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:build off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | 67 more | Engineering skills and 24 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| | 58 more | 35 engineering skills and 23 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on never-block autonomy for `/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
@@ -131,26 +131,26 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 
 | manual | for |
 |---|---|
-| [answer-read-only](./manuals/answer-read-only.md) | a read-only question. how does x work, why was y built this way, are we sure. |
-| [fix-bug-with-evidence](./manuals/fix-bug-with-evidence.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
-| [fix-slowness](./manuals/fix-slowness.md) | trace a measured slowness and improve it against a baseline. |
-| [improve-metric-loop](./manuals/improve-metric-loop.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
+| [query](./manuals/query.md) | a read-only question. how does x work, why was y built this way, are we sure. |
+| [debug-with-proof](./manuals/debug-with-proof.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
+| [optimize](./manuals/optimize.md) | trace a measured slowness and improve it against a baseline. |
+| [optimize-loop](./manuals/optimize-loop.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
 | [diagnose-live-symptom](./manuals/diagnose-live-symptom.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
-| [diagnose-profile-artifact](./manuals/diagnose-profile-artifact.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
+| [diagnose-snapshot](./manuals/diagnose-snapshot.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
 | [build-feature](./manuals/build-feature.md) | new or changed behavior, built from a named data shape. |
-| [restructure-keep-behavior](./manuals/restructure-keep-behavior.md) | a behavior-preserving change to structure or shape. |
-| [prototype-to-decide](./manuals/prototype-to-decide.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
-| [match-ui-pixels](./manuals/match-ui-pixels.md) | pixel-exact ui equivalence between two implementations. |
+| [restructure](./manuals/restructure.md) | a behavior-preserving change to structure or shape. |
+| [prototype](./manuals/prototype.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
+| [pixel-match](./manuals/pixel-match.md) | pixel-exact ui equivalence between two implementations. |
 | [write-skill](./manuals/write-skill.md) | writing or editing a SKILL.md. |
 | [eval-prompt-change](./manuals/eval-prompt-change.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [drive-pr-to-ready](./manuals/drive-pr-to-ready.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
+| [drive-pr](./manuals/drive-pr.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
 | [land-verified-stack](./manuals/land-verified-stack.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
-| [run-until-done](./manuals/run-until-done.md) | drive a long task to completion without stopping. |
-| [autopilot-merge](./manuals/autopilot-merge.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
-| [autopilot-stack-prs](./manuals/autopilot-stack-prs.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
-| [resume-prior-work](./manuals/resume-prior-work.md) | resume or take over a prior agent's in-flight work. |
-| [pause-work-safely](./manuals/pause-work-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
-| [plan-phases](./manuals/plan-phases.md) | work that spans phases or stacked PRs. |
+| [marathon](./manuals/marathon.md) | drive a long task to completion without stopping. |
+| [auto-merge](./manuals/auto-merge.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
+| [auto-pr](./manuals/auto-pr.md) | auto-merge without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
+| [handover](./manuals/handover.md) | resume or take over a prior agent's in-flight work. |
+| [checkpoint](./manuals/checkpoint.md) | suspend in-flight work cleanly so it can be resumed later. |
+| [milestones](./manuals/milestones.md) | work that spans phases or stacked PRs. |
 | [prune-worktrees](./manuals/prune-worktrees.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
 | [open-pr](./manuals/open-pr.md) | open a pr under code-buddy's git rules: approved commits with detailed messages in your language, base and commit list shown first. invoked at the end of every other manual. |
 

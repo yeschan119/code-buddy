@@ -111,8 +111,8 @@ Close calls:
 - `/explain-how-it-works` explains what the code does. `/explain-why-it-is` explains the reasons. `/explain` runs one or both and explains the result plainly.
 - `/compete-parallel-drafts` gives every worker the same brief and merges the best parts. `/fan-out-workers` splits work into slices or a race and returns one report.
 - `/review-adversarially` reviews the diff. `/trace-change-impact` looks for breakage outside the diff and proves the one fact that makes the change safe.
-- `/restore-recent-context` rebuilds context across recent chats. `/catch-me-up` covers only this chat since the user's last message. Resuming one specific chat or branch is the resume-prior-work manual.
-- `/plan-large-change` designs one rigorous run. The run-until-done manual drives one task to a finish condition.
+- `/restore-recent-context` rebuilds context across recent chats. `/catch-me-up` covers only this chat since the user's last message. Resuming one specific chat or branch is the handover manual.
+- `/plan-large-change` designs one rigorous run. The marathon manual drives one task to a finish condition.
 
 Not in code-buddy:
 
@@ -124,16 +124,16 @@ Not in code-buddy:
 
 Manuals are step lists in `manuals/<name>.md`, not skills, so they have no slash command. Describing the task picks one, and these phrases name one directly:
 
-- "babysit this pr" or "check on pr 123" runs drive-pr-to-ready. It drives the PR to merge-ready and stops there. It doesn't merge unless the user explicitly asks to merge, land, or ship.
+- "babysit this pr" or "check on pr 123" runs drive-pr. It drives the PR to merge-ready and stops there. It doesn't merge unless the user explicitly asks to merge, land, or ship.
 - "land the stack" runs land-verified-stack.
-- "take over this branch" runs resume-prior-work.
-- "pause safely" runs pause-work-safely.
-- "full autopilot on this queue" runs autopilot-merge. "autopilot, don't merge" runs autopilot-stack-prs.
+- "take over this branch" runs handover.
+- "pause safely" runs checkpoint.
+- "full autopilot on this queue" runs auto-merge. "autopilot, don't merge" runs auto-pr.
 - "run the eval manual" runs eval-prompt-change.
 
 A phrase such as "babysit this pr" can also start Cursor's own skill for the same job. The Manuals table in [`RULES.md`](../../rules/RULES.md) lists every manual. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, driving, and landing a PR.
 
-code-buddy has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking for a plan runs the [plan-phases manual](../../manuals/plan-phases.md), which writes the plan and doesn't implement it. For a design question, the [prototype-to-decide manual](../../manuals/prototype-to-decide.md) or `/sketch-types-first` settles it in code first.
+code-buddy has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking for a plan runs the [milestones manual](../../manuals/milestones.md), which writes the plan and doesn't implement it. For a design question, the [prototype manual](../../manuals/prototype.md) or `/sketch-types-first` settles it in code first.
 
 Principles are one-rule skills indexed in the Principles section of [`RULES.md`](../../rules/RULES.md). The agent reads one when the task triggers it and cites it in its reply. The user rarely invokes one. They steer with the names instead, as in "apply prove-on-real-artifact. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
