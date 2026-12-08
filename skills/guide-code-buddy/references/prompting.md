@@ -20,7 +20,7 @@ A prompt states the intent and the check for done. The manual supplies the steps
 
 - For a noisy report, ask the agent to restate the underlying issue in its own words and in plain English before it does anything else. A misreading shows up before any code exists.
 - In a fresh chat, `/restore-recent-context` earlier work on the topic. Old chats hold context that the new agent lacks.
-- Before a change to unfamiliar code, ask `/explain-how-it-works` for the mechanics and `/explain-why-it-is` for the reasons. An agent with no traced model fixes the symptom at the first plausible spot.
+- Before a change to unfamiliar code, ask `/show-code-walkthrough` for the mechanics and `/show-design-rationale` for the reasons. An agent with no traced model fixes the symptom at the first plausible spot.
 - Ask `/explain` to make the case for a choice, as in "convince me it fixes the cause and not the symptom". A case is easier to check than a summary.
 
 ## Design before the plan

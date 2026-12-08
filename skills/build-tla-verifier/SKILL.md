@@ -1,10 +1,10 @@
 ---
-name: create-formal-verifier
-description: "Generate a project-local skill for ongoing formal verification (to check one existing model once, use model-check-states). The skill formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verifier, \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
+name: build-tla-verifier
+description: "Generate a project-local skill for ongoing formal verification (to check one existing model once, use check-tla-model). The skill formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /build-tla-verifier, \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
 disable-model-invocation: true
 ---
 
-# create-formal-verifier
+# build-tla-verifier
 
 In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in code-buddy skills to Claude Code.
 
@@ -34,7 +34,7 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 
 Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
 
-If the check is a TLA+ model, tell the next agent to read every result with the code-buddy [`/model-check-states`](../model-check-states/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/model-check-states` draws a chart of how the system moves between states. Refer to `/model-check-states` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
+If the check is a TLA+ model, tell the next agent to read every result with the code-buddy [`/check-tla-model`](../check-tla-model/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/check-tla-model` draws a chart of how the system moves between states. Refer to `/check-tla-model` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
 
 ## Prove it before you hand off
 
@@ -42,4 +42,4 @@ Follow the generated skill once, as the next agent would, on a scratch change th
 
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Tell the user to rerun this check after merges or refactors that touch the verified code, and to rerun `/create-formal-verifier` if it no longer matches.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Tell the user to rerun this check after merges or refactors that touch the verified code, and to rerun `/build-tla-verifier` if it no longer matches.

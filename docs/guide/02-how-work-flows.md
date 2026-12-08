@@ -140,7 +140,7 @@ im stepping away. keep going until the migration check reports zero old callers.
 
 Work you'll review later routes through [`/plan-large-change`](../../skills/plan-large-change/SKILL.md), which designs the run's phases and keeps a [`/log-decisions`](../../skills/log-decisions/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
-**Pitfall:** don't enumerate skills in your prompt ("use /sketch-types-first, then /compete-parallel-drafts, then /review-adversarially..."). The manual already sequences them, and a hand-written sequence usually reorders or drops steps the manual would have kept. Name a skill only when you want to override a specific choice.
+**Pitfall:** don't enumerate skills in your prompt ("use /sketch-types-first, then /bake-off, then /review-adversarially..."). The manual already sequences them, and a hand-written sequence usually reorders or drops steps the manual would have kept. Name a skill only when you want to override a specific choice.
 
 Read [`RULES.md`](../../rules/RULES.md) itself for the full routing rules.
 

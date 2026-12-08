@@ -6,7 +6,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 
 - `read <thread>. restate the underlying issue in your own words, in plain english.`
 - `investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
-- `use /explain-how-it-works to understand <subsystem>. then use /explain-why-it-is to find out why it broke recently.`
+- `use /show-code-walkthrough to understand <subsystem>. then use /show-design-rationale to find out why it broke recently.`
 - `/restore-recent-context my work on <topic> from last week, then read <issue>.`
 - `/explain why you implemented it this way and not <other way>. what did you trade off?`
 - `take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
@@ -25,14 +25,14 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `prototype a few options for <feature>. take screenshots or videos for me to compare.`
 - `we need <feature>. /sketch-types-first it first, and answer open questions with prototypes. let me review before proceeding.`
 - `write a tutorial for how i would use <new package> first. then /explain why it beats the current one.`
-- `ask /compete-parallel-drafts for a second opinion on this thread and our approach.`
+- `ask /bake-off for a second opinion on this thread and our approach.`
 - `turn this design into a plan. small verifiable PRs, each with its own verification steps.`
 - `plan the migration of <library> to <target>. small verifiable PRs. the result must match the original exactly, bugs included.`
 
 ## Review and ship
 
 - `/review-adversarially the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
-- `/create-formal-verifier prove <property> holds in <module>, even when <steps> interleave or retry.` Rerun it after merges or refactors in that code.
+- `/build-tla-verifier prove <property> holds in <module>, even when <steps> interleave or retry.` Rerun it after merges or refactors in that code.
 - `/fan-out-workers check every package under <dir> against its check script. one worker per package. one report.`
 - `open the pr. small ordered commits, evidence in the description.`
 - `babysit this pr. get it green.` For status only: `check on pr <number>. anything outstanding?`

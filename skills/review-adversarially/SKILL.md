@@ -33,7 +33,7 @@ If an adversary returns nothing, continue with the rest and note the dropout.
 
 ## Verify
 
-Verify each finding per **compete-parallel-drafts** Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop a finding whose only trigger is an argument value no current caller or user passes. That covers argument values only, never concurrency, ordering, or failure modes. Drop the rest. Merge findings that share a root cause.
+Verify each finding per **bake-off** Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop a finding whose only trigger is an argument value no current caller or user passes. That covers argument values only, never concurrency, ordering, or failure modes. Drop the rest. Merge findings that share a root cause.
 
 Lenses find different failures, so the verdict keeps every verified finding, not one adversary's list.
 

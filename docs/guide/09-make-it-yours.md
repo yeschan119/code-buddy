@@ -4,18 +4,18 @@ The rules in [`rules/RULES.md`](../../rules/RULES.md) encode one way of working.
 
 Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 
-## Capture your own style with `/capture-my-workstyle`
+## Capture your own style with `/capture-my-work`
 
 ```text
-/capture-my-workstyle
+/capture-my-work
 ```
 
-You don't describe your style, because [`/capture-my-workstyle`](../../skills/capture-my-workstyle/SKILL.md) reads it out of your history. It mines your recent transcripts in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `.cursor/skills/<your-name>-mode/SKILL.md` through Cursor's built-in `create-skill` flow, runs the draft through [`/remove-ai-tells`](../../skills/remove-ai-tells/SKILL.md), and opens a PR from a worktree so you review it like any other change.
+You don't describe your style, because [`/capture-my-work`](../../skills/capture-my-work/SKILL.md) reads it out of your history. It mines your recent transcripts in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `.cursor/skills/<your-name>-mode/SKILL.md` through Cursor's built-in `create-skill` flow, runs the draft through [`/remove-ai-tells`](../../skills/remove-ai-tells/SKILL.md), and opens a PR from a worktree so you review it like any other change.
 
 Run it again whenever your habits drift:
 
 ```text
-/capture-my-workstyle update my mode skill with everything since its last edit
+/capture-my-work update my mode skill with everything since its last edit
 ```
 
 Update mode mines only the history since the skill last changed. It keeps rules you haven't contradicted, revises the ones with new evidence, and adds sections only for new patterns.
@@ -59,7 +59,7 @@ write a skill for verifying database migrations in this repo
 
 Writing a skill matches the [write-skill manual](../../manuals/write-skill.md), which routes through Cursor's built-in `create-skill`, validates the frontmatter and links, and ships the result through the [open-pr manual](../../manuals/open-pr.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the manual hold that bar rather than writing a `SKILL.md` freehand.
 
-Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/create-app-verifier`](../../skills/create-app-verifier/SKILL.md) and [`/sync-app-verifier`](../../skills/sync-app-verifier/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/create-formal-verifier`](../../skills/create-formal-verifier/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
+Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/build-app-verifier`](../../skills/build-app-verifier/SKILL.md) and [`/sync-app-verifier`](../../skills/sync-app-verifier/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/build-tla-verifier`](../../skills/build-tla-verifier/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
 ## Write docs to a standard with `/write-technical-docs`
 
