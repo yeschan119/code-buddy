@@ -7,7 +7,7 @@ description: "Build and sharpen the project's own domain model while designing: 
 
 **You change the model, not just read it.** Reading `GLOSSARY.md` for vocabulary is a habit any skill has. This skill is for challenging terms and writing them down.
 
-Boundaries: **name-the-concept** teaches outside expert words. **explain-why-it-is** reads why existing code is the way it is. This skill writes the project's own words and decisions.
+Boundaries: **explain-why-it-is** reads why existing code is the way it is. This skill writes the project's own words and decisions.
 
 ## Files
 

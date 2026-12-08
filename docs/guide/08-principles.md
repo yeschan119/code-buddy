@@ -31,7 +31,7 @@ Each phrase lands because the rule behind it is specific. The agent still has to
 The core principles decide how much to build and when to rethink the design:
 
 - [smallest-change](../../skills/principle-smallest-change/SKILL.md) prefers deletion and the smallest change that solves the problem.
-- [types-before-logic](../../skills/principle-types-before-logic/SKILL.md) chooses the core data structures before writing logic.
+- [types-before-logic](../../skills/principle-types-before-logic/SKILL.md) chooses the core data structures before writing logic, then makes illegal states unrepresentable.
 - [redesign-as-foundational](../../skills/principle-redesign-as-foundational/SKILL.md) integrates a new requirement as if it had been there from day one.
 - [test-the-premise](../../skills/principle-test-the-premise/SKILL.md) writes down the premise that two or more failed fixes shared and tests it directly before the next fix.
 - [delete-before-adding](../../skills/principle-delete-before-adding/SKILL.md) removes dead weight before building on top of it.
@@ -45,7 +45,6 @@ The architecture principles decide where state, validation, and compatibility li
 
 - [encode-domain-structure](../../skills/principle-encode-domain-structure/SKILL.md) encodes repeated rules in one structure, not scattered conditionals.
 - [guard-at-boundaries](../../skills/principle-guard-at-boundaries/SKILL.md) validates at the boundary and trusts internal types.
-- [strict-types](../../skills/principle-strict-types/SKILL.md) makes illegal states unrepresentable.
 - [idempotent-operations](../../skills/principle-idempotent-operations/SKILL.md) converges retries on the same end state.
 - [migrate-then-delete-legacy](../../skills/principle-migrate-then-delete-legacy/SKILL.md) migrates and deletes in one wave.
 - [split-shared-state](../../skills/principle-split-shared-state/SKILL.md) removes the sharing before adding coordination.
