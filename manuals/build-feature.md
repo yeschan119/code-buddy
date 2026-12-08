@@ -14,7 +14,7 @@
 6. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
 7. Rebase into small, ordered commits. Stack follow-ups.
    Use the **verify-in-small-units** principle skill, building, verifying, and committing each small unit before the next (each commit, push, and merge needs the operator's approval per the git rules in `rules/RULES.md`).
-8. If the design is contested, `review-adversarially` before shipping.
+8. Run the **review** skill before shipping. It picks the review by the diff's size and risk.
 9. Run **open-pr**.
 
 Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.
