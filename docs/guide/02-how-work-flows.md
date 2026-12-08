@@ -10,11 +10,11 @@ There is no command to start code-buddy. A session-start hook loads [`rules/RULE
 flowchart TD
     A[Your prompt] --> B[RULES.md, loaded every session]
     B --> D{Match the task}
-    D -->|Read-only question| E[answer-read-only]
-    D -->|Defect| F[fix-bug-with-evidence]
+    D -->|Read-only question| E[query]
+    D -->|Defect| F[debug-with-proof]
     D -->|New behavior| G[build-feature]
-    D -->|Structure only| H[restructure-keep-behavior]
-    D -->|Measured slowness| I[fix-slowness]
+    D -->|Structure only| H[restructure]
+    D -->|Measured slowness| I[optimize]
     D -->|Large work or no match| J[plan-large-change]
     E --> R[Report]
     F --> L[Read-only steps]
@@ -27,7 +27,7 @@ flowchart TD
     N --> K[Verify with a fresh delegate-worker and report]
 ```
 
-The diagram shows the common routes. There are also manuals for pushing a metric toward a target (improve-metric-loop), diagnosing live symptoms and captured profiles (diagnose-live-symptom, diagnose-profile-artifact), prototypes (prototype-to-decide), pixel-exact UI (match-ui-pixels), writing and evaluating skills (write-skill, eval-prompt-change), long unattended runs (run-until-done), opening a PR (open-pr), driving a PR to merge-ready (drive-pr-to-ready), landing a verified stack (land-verified-stack), running a PR queue or a stack on autopilot (autopilot-merge, autopilot-stack-prs), taking over prior work (resume-prior-work), pausing safely (pause-work-safely), multi-phase plans (plan-phases), and worktree cleanup (prune-worktrees). The Manuals table in [`RULES.md`](../../rules/RULES.md) lists them, and the [manual directory](../../manuals/) has the full set.
+The diagram shows the common routes. There are also manuals for pushing a metric toward a target (optimize-loop), diagnosing live symptoms and captured profiles (diagnose-live-symptom, diagnose-snapshot), prototypes (prototype), pixel-exact UI (pixel-match), writing and evaluating skills (write-skill, eval-prompt-change), long unattended runs (marathon), opening a PR (open-pr), driving a PR to merge-ready (drive-pr), landing a verified stack (land-verified-stack), running a PR queue or a stack on autopilot (auto-merge, auto-pr), taking over prior work (handover), pausing safely (checkpoint), multi-phase plans (milestones), and worktree cleanup (prune-worktrees). The Manuals table in [`RULES.md`](../../rules/RULES.md) lists them, and the [manual directory](../../manuals/) has the full set.
 
 ## The approval gate
 
@@ -51,7 +51,7 @@ You don't write a spec. You say what's wrong or what you want, plus anything you
 users get two notifications after a retry. repro first, then fix and verify.
 ```
 
-That's a fix-bug-with-evidence prompt. "repro first" is a real constraint, not politeness, and the manual honors it. Watch the todo list fill with the fix-bug-with-evidence steps.
+That's a debug-with-proof prompt. "repro first" is a real constraint, not politeness, and the manual honors it. Watch the todo list fill with the debug-with-proof steps.
 
 ## What goes in a prompt
 
@@ -108,7 +108,7 @@ A long chat accumulates context from the last task. When you change subjects, sa
 new task. figure out why the cache entry survives logout. don't change any code yet.
 ```
 
-"new task" tells the agent to re-match rather than continue the prior manual. "don't change any code yet" pins this one to answer-read-only. Without those two phrases, an agent mid-build-feature tends to treat your question as the next feature step.
+"new task" tells the agent to re-match rather than continue the prior manual. "don't change any code yet" pins this one to query. Without those two phrases, an agent mid-build-feature tends to treat your question as the next feature step.
 
 ## Give parallel work its own machine
 

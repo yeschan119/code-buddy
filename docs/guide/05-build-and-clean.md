@@ -28,13 +28,13 @@ A perf prompt states the measurement, not an impression:
 startup takes 1.8s on this fixture. trace it, fix the measured cause, show me before and after.
 ```
 
-Each of these routes to its manual ([fix-bug-with-evidence](../../manuals/fix-bug-with-evidence.md), [build-feature](../../manuals/build-feature.md), [restructure-keep-behavior](../../manuals/restructure-keep-behavior.md), [fix-slowness](../../manuals/fix-slowness.md)), and the manual supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing. Each one stops for your approval after its read-only steps, before the first code edit.
+Each of these routes to its manual ([debug-with-proof](../../manuals/debug-with-proof.md), [build-feature](../../manuals/build-feature.md), [restructure](../../manuals/restructure.md), [optimize](../../manuals/optimize.md)), and the manual supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing. Each one stops for your approval after its read-only steps, before the first code edit.
 
-For sustained improvement of one number, there's the [improve-metric-loop manual](../../manuals/improve-metric-loop.md). Give it the metric, a target, and a floor on attempts, and it loops one hypothesis at a time with a frozen measurement harness. It keeps wins and reverts everything else.
+For sustained improvement of one number, there's the [optimize-loop manual](../../manuals/optimize-loop.md). Give it the metric, a target, and a floor on attempts, and it loops one hypothesis at a time with a frozen measurement harness. It keeps wins and reverts everything else.
 
-Both perf manuals run [`/benchmark-list`](../../skills/benchmark-list/SKILL.md) on their numbers. fix-slowness vets its baseline and every number after it, and improve-metric-loop vets its harness before freezing it. [Verify and ship](./06-verify-and-ship.md#vet-a-measured-number-with-benchmark-list) shows when to type it yourself.
+Both perf manuals run [`/benchmark-list`](../../skills/benchmark-list/SKILL.md) on their numbers. optimize vets its baseline and every number after it, and optimize-loop vets its harness before freezing it. [Verify and ship](./06-verify-and-ship.md#vet-a-measured-number-with-benchmark-list) shows when to type it yourself.
 
-Sometimes you want the cause before any fix. For a live symptom, such as a leak, an idle CPU spin, or a visual glitch, the [diagnose-live-symptom manual](../../manuals/diagnose-live-symptom.md) instruments the running process. For a profile you already captured, the [diagnose-profile-artifact manual](../../manuals/diagnose-profile-artifact.md) reads the artifact and maps the hot frame to source. Both return a diagnosis, not a fix:
+Sometimes you want the cause before any fix. For a live symptom, such as a leak, an idle CPU spin, or a visual glitch, the [diagnose-live-symptom manual](../../manuals/diagnose-live-symptom.md) instruments the running process. For a profile you already captured, the [diagnose-snapshot manual](../../manuals/diagnose-snapshot.md) reads the artifact and maps the hot frame to source. Both return a diagnosis, not a fix:
 
 ```text
 here's a cpuprofile from the slow startup. tell me where the time goes and which source lines own it. no fix yet.

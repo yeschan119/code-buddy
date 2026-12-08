@@ -19,7 +19,7 @@ Now the agent has three checks it can run, not a mood to satisfy. Those checks b
 Match the check to the change:
 
 - A CLI change runs the real command.
-- A UI change walks the changed flow in the running app. When it must match a reference pixel for pixel, the [match-ui-pixels manual](../../manuals/match-ui-pixels.md) diffs screenshots against a frozen baseline instead of judging by eye.
+- A UI change walks the changed flow in the running app. When it must match a reference pixel for pixel, the [pixel-match manual](../../manuals/pixel-match.md) diffs screenshots against a frozen baseline instead of judging by eye.
 - A parser or migration replays a saved input.
 - A perf change compares before and after profiles.
 - A storage change reads back the written value.
@@ -46,7 +46,7 @@ A before-and-after number is the easiest evidence to get wrong by accident. A wa
 6. Does it matter end to end, on the path a user waits on?
 7. Did the work actually happen inside the timed region?
 
-The verdict comes back as faster, slower, no measurable difference, or inconclusive, with the run count, range, and limiter. It says inconclusive when it can't name the limiter or a side ran untuned. The rules already run the checklist inside the fix-slowness and improve-metric-loop manuals, so you type it yourself when you measured something outside them, or when someone else's number looks too good. It's the working form of the [explain-measurements principle](../../skills/principle-explain-measurements/SKILL.md).
+The verdict comes back as faster, slower, no measurable difference, or inconclusive, with the run count, range, and limiter. It says inconclusive when it can't name the limiter or a side ran untuned. The rules already run the checklist inside the optimize and optimize-loop manuals, so you type it yourself when you measured something outside them, or when someone else's number looks too good. It's the working form of the [explain-measurements principle](../../skills/principle-explain-measurements/SKILL.md).
 
 ## Create a project verification skill
 
@@ -133,21 +133,21 @@ open the pr. small ordered commits, evidence in the description.
 
 The [open-pr manual](../../manuals/open-pr.md) works from a branch, or a worktree when other work is in flight, and rebases the work into small landable commits. Commit, push, opening the PR, and merging each need your explicit approval. Before committing it shows you the commit list and each message. Before pushing it asks again with the base branch and the commit list. Commit messages and the PR description are in your language, in detail: what changed, how it was verified, and the impact scope. Long evidence goes in a file or PR comment that the description links. Stacked follow-ups beat a growing branch.
 
-## Drive the PR to merge-ready with drive-pr-to-ready
+## Drive the PR to merge-ready with drive-pr
 
-An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [drive-pr-to-ready manual](../../manuals/drive-pr-to-ready.md):
+An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [drive-pr manual](../../manuals/drive-pr.md):
 
 ```text
 babysit this pr. get it green.
 ```
 
-drive-pr-to-ready watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. It never rebases or force-pushes. A conflict or a stale base comes back to you with the branch that needs the rebase. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and the manual answers without starting the loop:
+drive-pr watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. It never rebases or force-pushes. A conflict or a stale base comes back to you with the branch that needs the rebase. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and the manual answers without starting the loop:
 
 ```text
 check on pr 123. anything outstanding?
 ```
 
-drive-pr-to-ready stops at merge-ready. It never merges, even with everything green, because merging is a different decision that needs your explicit approval.
+drive-pr stops at merge-ready. It never merges, even with everything green, because merging is a different decision that needs your explicit approval.
 
 ## Land the stack with land-verified-stack
 

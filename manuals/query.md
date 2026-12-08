@@ -1,4 +1,4 @@
-### answer-read-only
+### query
 
 **You own the answer. Plan, route, write.**
 

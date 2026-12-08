@@ -1,6 +1,6 @@
 # Steer with principle names
 
-code-buddy ships 24 principles as individual skills. Their index lives in the Principles section of [`rules/RULES.md`](../../rules/RULES.md), which is in context every session. The agent reads a principle's full skill when the task triggers it, and names each applied principle in its reply along with the decision it changed.
+code-buddy ships 23 principles as individual skills. Their index lives in the Principles section of [`rules/RULES.md`](../../rules/RULES.md), which is in context every session. The agent reads a principle's full skill when the task triggers it, and names each applied principle in its reply along with the decision it changed.
 
 You don't invoke principles. You use their names to steer. Each name points at a complete rule the agent has already read, so one phrase redirects the work more precisely than a paragraph of instructions.
 
@@ -26,7 +26,7 @@ apply split-shared-state. give each attempt its own worktree, no locks.
 
 Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
 
-## The 24, briefly
+## The 23, briefly
 
 The core principles decide how much to build and when to rethink the design:
 

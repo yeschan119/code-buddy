@@ -11,7 +11,7 @@ Here's what you'll learn:
 5. [Build and clean the change](./05-build-and-clean.md). The build manuals, `/test-first`, `/remove-ai-tells`, and `/purge-comments`.
 6. [Verify and ship](./06-verify-and-ship.md). Prove behavior on the real app, formally verify what tests rarely reach, vet numbers with `/benchmark-list`, then open a focused PR and drive it to merged.
 7. [Run work while you sleep](./07-overnight.md). Trust before loops, an overnight contract, a decision log you can audit, and Projects and automations that scale past one agent.
-8. [Steer with principle names](./08-principles.md). The 24 names that redirect an agent mid-task.
+8. [Steer with principle names](./08-principles.md). The 23 names that redirect an agent mid-task.
 9. [Make it yours](./09-make-it-yours.md). Your own style skill, `/prevent-repeat-mistakes` for repeated mistakes, and how to test a skill change.
 10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
 
@@ -33,6 +33,6 @@ Give the agent a goal and a way to check it, in your own words:
 the export writes duplicate rows when a retry lands mid-run. repro first, then fix and verify.
 ```
 
-You don't need to name a manual or list skills. "repro first" and a checkable outcome are all the routing signal the rules need. The agent matches the fix-bug-with-evidence manual, copies the steps into a todo list, investigates, and shows you an approval table before it edits code. Once you approve, it calls the right skills as each step fires.
+You don't need to name a manual or list skills. "repro first" and a checkable outcome are all the routing signal the rules need. The agent matches the debug-with-proof manual, copies the steps into a todo list, investigates, and shows you an approval table before it edits code. Once you approve, it calls the right skills as each step fires.
 
 Next: [Set up code-buddy](./01-setup.md).

@@ -14,7 +14,7 @@ When the cause is unclear, ask for findings, not a fix:
 investigate why background jobs time out every few hours. give me what we know, what data you used, and your best hypotheses. don't change any code yet.
 ```
 
-"don't change any code yet" routes this to the [answer-read-only manual](../../manuals/answer-read-only.md). It traces the code, adds `/explain-why-it-is` for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task. That task goes through the approval gate before any code changes.
+"don't change any code yet" routes this to the [query manual](../../manuals/query.md). It traces the code, adds `/explain-why-it-is` for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task. That task goes through the approval gate before any code changes.
 
 ## Trace behavior with `/explain-how-it-works`
 
@@ -62,9 +62,9 @@ Teaching helps the agent as much as you. An agent that has to explain its work m
 /restore-recent-context my work on the virtualized list from yesterday, then read this bug report.
 ```
 
-If you want to resume one specific chat, that's the resume-prior-work manual below, not `/restore-recent-context`.
+If you want to resume one specific chat, that's the handover manual below, not `/restore-recent-context`.
 
-## Take over prior work with resume-prior-work
+## Take over prior work with handover
 
 When another agent (or you, last week) left a branch mid-flight:
 
@@ -72,7 +72,7 @@ When another agent (or you, last week) left a branch mid-flight:
 take over this branch. read the decision log, figure out what's done, and continue from there. don't redo finished work.
 ```
 
-The [resume-prior-work manual](../../manuals/resume-prior-work.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
+The [handover manual](../../manuals/handover.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
 
 **Pitfall:** don't skip this page's skills because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. `/explain-how-it-works` first is cheaper than the second bug.
 

@@ -8,11 +8,11 @@ The Principles section grounds every trigger. In your reply, name each principle
 
 - First message → restate the user's goal and the smallest change that meets it. Open each subagent brief and final report with the goal.
 - Starting any agent → the first line of its kickoff is `Read <code-buddy root>/rules/WORKER.md before anything else.` Keep the rest to the goal and the task.
-- A fork you could settle by running something → prototype it per `manuals/prototype-to-decide.md` instead of asking.
+- A fork you could settle by running something → prototype it per `manuals/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **sketch-types-first**. Fan-out → **fan-out-workers**. Bakeoff → **compete-parallel-drafts**. Contested design → **review-adversarially**. Pre-merge review → **review**, which routes to review-light, review-against-spec, or review-adversarially.
 - Prose, your reply included → **remove-ai-tells**. Docs → **write-technical-docs**. Before review → **purge-comments**.
 - A number you measured → **benchmark-list**.
-- PR status → the **drive-pr-to-ready** manual. Landing a green stack → the **land-verified-stack** manual.
+- PR status → the **drive-pr** manual. Landing a green stack → the **land-verified-stack** manual.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **log-decisions**.
 
@@ -20,7 +20,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - Match the request to a manual (Manuals section). Run its read-only steps (trace, investigate, design), then stop before the first code edit.
 - Ask for approval with a one-page approval report (template below), written in the user's language like a report a manager signs off. Present it and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
-- Right after approval, open the build gate with **build** (`build on 240`; `build on run` for **run-until-done**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
+- Right after approval, open the build gate with **build** (`build on 240`; `build on run` for **marathon**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
 - Exception — never-block: when the user starts the prompt with `/code-buddy:never-block <task>` or ends it with 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요), that instruction is the approval for that task, commits and PR included. A mention anywhere else is not. The prompt hook then lets code edits, commit, push to a feature branch, and PR creation through for that session only; PR merge, pushing to the default branch, and any other push form still need explicit approval. Run the manual end to end per **principle-proceed-on-reversible**, and run `build off` when the task ends so the next task goes back through the work gate. Still stop for the Autonomy "always pause" list.
 
 ### Approval report
@@ -133,25 +133,25 @@ Match the task to a manual and open `manuals/<name>.md`. Copy its steps into the
 
 | Manual | For |
 |---|---|
-| answer-read-only | a read-only question: how does x work, why is y this way |
-| fix-bug-with-evidence | reproduce a defect, root-cause it, fix with runtime evidence |
+| query | a read-only question: how does x work, why is y this way |
+| debug-with-proof | reproduce a defect, root-cause it, fix with runtime evidence |
 | build-feature | new or changed behavior, built from a named data shape |
-| restructure-keep-behavior | behavior-preserving change to structure |
-| fix-slowness | trace a measured slowness and improve it against a baseline |
-| improve-metric-loop | loop hypotheses to push one metric toward a target |
+| restructure | behavior-preserving change to structure |
+| optimize | trace a measured slowness and improve it against a baseline |
+| optimize-loop | loop hypotheses to push one metric toward a target |
 | diagnose-live-symptom | diagnose a leak, spin, or glitch from instrumentation |
-| diagnose-profile-artifact | diagnose a captured profile, trace, or heap snapshot |
-| prototype-to-decide | throwaway sketch to settle a design or empirical fork |
-| match-ui-pixels | pixel-exact UI equivalence between two implementations |
+| diagnose-snapshot | diagnose a captured profile, trace, or heap snapshot |
+| prototype | throwaway sketch to settle a design or empirical fork |
+| pixel-match | pixel-exact UI equivalence between two implementations |
 | write-skill | write or edit a SKILL.md |
 | eval-prompt-change | blinded test of a skill or prompt change |
-| drive-pr-to-ready | conflicts, review threads, CI on an open PR |
+| drive-pr | conflicts, review threads, CI on an open PR |
 | land-verified-stack | independently verify and land a green stack |
-| run-until-done | drive a long task to a checkable exit condition |
-| autopilot-merge | independent PRs to merged, one owner each |
-| autopilot-stack-prs | autopilot-merge without the merge |
-| resume-prior-work | take over a prior agent's in-flight work |
-| pause-work-safely | suspend work so it can resume later |
-| plan-phases | work that spans phases or stacked PRs |
+| marathon | drive a long task to a checkable exit condition |
+| auto-merge | independent PRs to merged, one owner each |
+| auto-pr | auto-merge without the merge |
+| handover | take over a prior agent's in-flight work |
+| checkpoint | suspend work so it can resume later |
+| milestones | work that spans phases or stacked PRs |
 | prune-worktrees | reclaim disk from merged or abandoned worktrees |
 | open-pr | open a PR under the git rules above |

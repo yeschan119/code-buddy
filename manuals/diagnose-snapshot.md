@@ -1,4 +1,4 @@
-### diagnose-profile-artifact
+### diagnose-snapshot
 
 **You own the diagnosis from the artifact.**
 

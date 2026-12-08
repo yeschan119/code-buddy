@@ -1,4 +1,4 @@
-### run-until-done
+### marathon
 
 **You own the exit condition. Define done, then drive to it without stopping.**
 

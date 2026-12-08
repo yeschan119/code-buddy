@@ -11,5 +11,5 @@ Arguments: `$ARGUMENTS`
 Run `build $ARGUMENTS` with the gate command from the session context. With no arguments, `build status`. Relay only its output and don't chain it with other commands via `&&`.
 
 - The gate opens at only two points: right after the work-gate approval in `rules/RULES.md` (Claude runs `build on 240`, and the user allows it in the confirmation prompt), or when the user runs this skill. A `/code-buddy:never-block` or "…묻지 말고 진행" prompt does not open it; it lets code edits through for that one session only.
-- `on run` keeps it open with no expiry for **run-until-done**; lock it with `off` when the run ends, which also ends never-block autonomy.
+- `on run` keeps it open with no expiry for **marathon**; lock it with `off` when the run ends, which also ends never-block autonomy.
 - Even if the user opened it directly, state the matched manual in one line before editing. Run `build off` when finished. Default 30 minutes, max 480 minutes.
