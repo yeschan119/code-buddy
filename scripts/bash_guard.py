@@ -39,7 +39,7 @@ BRANCH_LIST_ONLY = {"-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", 
                     "--color", "--no-color", "-i", "--ignore-case", "--abbrev", "--no-abbrev", "--sort", "--format", "--omit-empty"}
 BRANCH_LIST_MODE = {"-l", "--list", "--show-current", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at"}
 TAG_LIST_MODE = {"-l", "--list", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "-v", "--verify"}
-REMOTE_READ = {"-v", "--verbose", "show", "get-url"}
+REMOTE_READ = {"show", "get-url"}
 # Creating a fresh branch is the start of every task; the force forms can overwrite one.
 NEW_BRANCH_FLAGS = {"switch": {"-c", "--create"}, "checkout": {"-b"}}
 NEW_BRANCH_UNSAFE = {"-C", "-B", "-f", "--force", "--force-create", "--discard-changes", "--orphan"}
@@ -169,14 +169,21 @@ def unsafe_push(args, cwd):
 
 def is_git_listing(subcommand, args):
     """`git branch` / `git tag` / `git remote` forms that only print."""
-    names = {a.split("=", 1)[0] for a in args}
     if not args:
         return True
+    names = set()
+    for a in args:
+        if a.startswith("--") or not a.startswith("-") or re.fullmatch(r"-n\d*", a):
+            names.add(a.split("=", 1)[0])
+        else:
+            names.update("-" + c for c in a[1:])
     if subcommand == "branch":
         return bool(names & BRANCH_LIST_MODE) or names <= BRANCH_LIST_ONLY
     if subcommand == "tag":
         return bool(names & TAG_LIST_MODE) or any(re.fullmatch(r"-n\d*", a) for a in args) and len(args) == 1
-    return args[0] in REMOTE_READ
+    # `git remote -v add …` runs add, so look past the verbose flag.
+    rest = [a for a in args if a not in ("-v", "--verbose")]
+    return not rest or rest[0] in REMOTE_READ
 
 
 def is_new_branch(subcommand, args):
