@@ -50,9 +50,9 @@ When a bug has a cheap local test path, the whole prompt can be two words:
 
 In context, that's enough. [`/test-first`](../../skills/test-first/SKILL.md) writes the smallest test that fails for the intended reason, then the fix, then reruns the test. If a test would need broad harness setup or brittle mocks, the skill says so and uses the closest executable check instead. Don't force a test where a real command is stronger evidence.
 
-## Load the TypeScript rules by name
+## TypeScript rules
 
-[`apply-typescript-rules`](../../skills/apply-typescript-rules/SKILL.md) turns the type-system principles into concrete rules: discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. It doesn't load on its own, so type `/apply-typescript-rules` when a task touches `.ts` or `.tsx` files.
+The [types-before-logic](../../skills/principle-types-before-logic/SKILL.md) principle carries concrete TypeScript rules in [`references/typescript.md`](../../skills/principle-types-before-logic/references/typescript.md): discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. The agent reads them when it applies that principle to `.ts` or `.tsx` work.
 
 ## Clean before you commit
 

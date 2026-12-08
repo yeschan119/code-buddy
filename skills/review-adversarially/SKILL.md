@@ -12,7 +12,7 @@ Adversaries try to break a change or a design, each from a different lens. Their
 
 ## Frame
 
-The scope is what the user names. Otherwise it is the branch diff from its merge base with the base branch, through the working tree. State the intent with the **restate-user-goal** skill, from the user's message, the spec when one exists, the commits, and the PR description. Never take intent from the code under review. Ask the user when the intent is unclear.
+The scope is what the user names. Otherwise it is the branch diff from its merge base with the base branch, through the working tree. Restate the intent in your own words, from the user's message, the spec when one exists, the commits, and the PR description. Never take intent from the code under review. Ask the user when the intent is unclear.
 
 ## Fan out
 

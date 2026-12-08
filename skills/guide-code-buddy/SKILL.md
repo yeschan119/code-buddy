@@ -28,7 +28,7 @@ Check the state that changes the answer, and mention it only when it does:
 
 - No `~/.cursor/rules/code-buddy-models.mdc` means `/assign-agent-models` hasn't run for this user, so every role uses its default model.
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-app-verifier` when the question is about proving a change works.
-- No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verifier` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/sync-formal-verifier` if the question touches that code.
+- No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verifier` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, suggest rerunning it if the question touches that code.
 
 When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
 
@@ -69,20 +69,16 @@ The default answer is to describe the task and let the matched manual run the ot
 | The user wants to | Skill |
 |---|---|
 | Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
-| Check that the agent understood their goal and the problem before it starts | [`/restate-user-goal`](../restate-user-goal/SKILL.md) |
 | Be interviewed about open product or scope decisions before any design or code | [`/grill-me`](../grill-me/SKILL.md) |
 | Be interviewed like `/grill-me` and have the project's glossary and ADRs written as decisions settle | [`/grill-with-docs`](../grill-with-docs/SKILL.md) |
 | Turn what the conversation settled into a spec file, with no new questions | [`/to-spec`](../to-spec/SKILL.md) |
 | Send a decision they can't answer alone to someone else as a questionnaire | [`/to-questionnaire`](../to-questionnaire/SKILL.md) |
 | Get outside facts from primary sources saved as a cited note in the repo | [`/research`](../research/SKILL.md) |
-| Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/deepen-task-prompt`](../deepen-task-prompt/SKILL.md) |
-| Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/name-the-concept`](../name-the-concept/SKILL.md) |
 | Know how code works now, or where new code should live | [`/explain-how-it-works`](../explain-how-it-works/SKILL.md) |
 | Know why code is shaped this way, or where a number came from | [`/explain-why-it-is`](../explain-why-it-is/SKILL.md) |
 | Understand a change or subsystem, explained plainly at your level (junior, mid, senior) | [`/explain`](../explain/SKILL.md) |
 | Catch up on their own recent work on a topic | [`/restore-recent-context`](../restore-recent-context/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/catch-me-up`](../catch-me-up/SKILL.md) |
-| Catch up like `/catch-me-up`, in a short subtitled video of slides, with the waiting calls as text under it | [`/catch-me-up-video`](../catch-me-up-video/SKILL.md) |
 | Know what a small diff could break outside itself | [`/trace-change-impact`](../trace-change-impact/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`/sketch-types-first`](../sketch-types-first/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/compete-parallel-drafts`](../compete-parallel-drafts/SKILL.md) |
@@ -92,15 +88,12 @@ The default answer is to describe the task and let the matched manual run the ot
 | Have subagents attack a diff from different lenses and keep only findings a run proves | [`/review-adversarially`](../review-adversarially/SKILL.md) |
 | Check a diff against the spec it was built from: missing, not asked for, implemented wrong | [`/review-against-spec`](../review-against-spec/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/test-first`](../test-first/SKILL.md) |
-| Apply TypeScript rules to `.ts` or `.tsx` work | [`/apply-typescript-rules`](../apply-typescript-rules/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/purge-comments`](../purge-comments/SKILL.md) |
 | Clean AI tells out of prose | [`/remove-ai-tells`](../remove-ai-tells/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/write-technical-docs`](../write-technical-docs/SKILL.md) |
-| Hear the last reply again in plain words | [`/say-it-plainly`](../say-it-plainly/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [`/create-app-verifier`](../create-app-verifier/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [`/sync-app-verifier`](../sync-app-verifier/SKILL.md) |
 | Formally verify a race, invariant, or other property that tests rarely reach | [`/create-formal-verifier`](../create-formal-verifier/SKILL.md) |
-| Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [`/sync-formal-verifier`](../sync-formal-verifier/SKILL.md) |
 | Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [`/model-check-states`](../model-check-states/SKILL.md) |
 | Vet a performance number before reporting or acting on it | [`/benchmark-list`](../benchmark-list/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [`/plan-large-change`](../plan-large-change/SKILL.md) |
@@ -109,7 +102,6 @@ The default answer is to describe the task and let the matched manual run the ot
 | Turn their own working habits into a personal style skill | [`/capture-my-workstyle`](../capture-my-workstyle/SKILL.md) |
 | Record what a session taught in `.claude/lessons.md` and get proposed skill edits | [`/learn-from-session`](../learn-from-session/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/prevent-repeat-mistakes`](../prevent-repeat-mistakes/SKILL.md) |
-| Build a page whose buttons wake a Grok Bot over a webhook | [`/build-bot-webhook-ui`](../build-bot-webhook-ui/SKILL.md) |
 | Find their way around code-buddy | `/guide-code-buddy` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.

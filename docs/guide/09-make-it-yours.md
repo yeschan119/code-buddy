@@ -59,7 +59,7 @@ write a skill for verifying database migrations in this repo
 
 Writing a skill matches the [write-skill manual](../../manuals/write-skill.md), which routes through Cursor's built-in `create-skill`, validates the frontmatter and links, and ships the result through the [open-pr manual](../../manuals/open-pr.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the manual hold that bar rather than writing a `SKILL.md` freehand.
 
-Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/create-app-verifier`](../../skills/create-app-verifier/SKILL.md) and [`/sync-app-verifier`](../../skills/sync-app-verifier/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/create-formal-verifier`](../../skills/create-formal-verifier/SKILL.md) and [`/sync-formal-verifier`](../../skills/sync-formal-verifier/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
+Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [`/create-app-verifier`](../../skills/create-app-verifier/SKILL.md) and [`/sync-app-verifier`](../../skills/sync-app-verifier/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [`/create-formal-verifier`](../../skills/create-formal-verifier/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
 ## Write docs to a standard with `/write-technical-docs`
 
@@ -90,10 +90,6 @@ Asking for the eval up front keeps the edit honest. A fix written from one bad s
 The [eval-prompt-change manual](../../manuals/eval-prompt-change.md) is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently. So candidate agents get an organic-looking task in sanitized directories, never the words "eval" or "candidate", and never each other's existence. One judge scores all outputs under neutral labels, and chain-following gets graded from which files each candidate actually read, not from what it claims.
 
 Read every output yourself before accepting the verdict. If you disagree with the judge, suspect the rubric before you suspect your judgment.
-
-## Build a bot UI with `/build-bot-webhook-ui`
-
-One situational skill is for Grok Bot users. [`/build-bot-webhook-ui`](../../skills/build-bot-webhook-ui/SKILL.md) builds a small page whose buttons wake a bot over a webhook routine. For example, you could swipe through a review queue and have each swipe ask the bot to act on that item. A server on your machine holds the webhook's sender key, so the key never reaches the browser or the chat. The skill also covers exposing the page on Tailscale.
 
 **Pitfall:** don't edit a skill mid-task because it's misbehaving. Fix it in its own PR and keep the task moving. A skill edit that ships tangled into feature work is invisible to review and impossible to evaluate.
 

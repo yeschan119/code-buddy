@@ -18,15 +18,7 @@ Mechanics first, history second. Each skill's report tells you which sources it 
 read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
 ```
 
-A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own. `/restate-user-goal` asks for the restatement alone, with no manual.
-
-## Sharpen a prompt before you send it
-
-```text
-/deepen-task-prompt write the onboarding doc for the new billing service.
-```
-
-The agent names what an expert would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. It hands back your prompt rewritten to ask for that and doesn't do the task. Send the rewrite when it reads right.
+A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own.
 
 ## Prototype before you pick
 
@@ -142,14 +134,6 @@ apply prove-on-real-artifact. show me the real output, not the build log.
 
 You rarely need more words. You need the right name, and [the principles page](./08-principles.md) is the vocabulary.
 
-## Get the reply in plain words
-
-```text
-/say-it-plainly
-```
-
-That's the whole prompt. [`/say-it-plainly`](../../skills/say-it-plainly/SKILL.md) restates the last message like one human talking to another, no jargon, shorter. Use it when a reply is technically thorough and you still don't know what it said.
-
 ## Catch up on a chat you left running
 
 ```text
@@ -157,8 +141,6 @@ That's the whole prompt. [`/say-it-plainly`](../../skills/say-it-plainly/SKILL.m
 ```
 
 [`/catch-me-up`](../../skills/catch-me-up/SKILL.md) tells you in plain words what changed since your last message, then lists each call waiting on you with its pick, evidence, and risk. It changes nothing while it reports.
-
-To watch the catch-up instead, run [`/catch-me-up-video`](../../skills/catch-me-up-video/SKILL.md). It shows what happened in a short subtitled video of slides, and lists the calls waiting on you as text under it.
 
 ## The pitfalls
 
