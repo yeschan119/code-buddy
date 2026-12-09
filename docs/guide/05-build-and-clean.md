@@ -52,16 +52,16 @@ In context, that's enough. [`/test-first`](../../skills/test-first/SKILL.md) wri
 
 ## TypeScript rules
 
-The [types-before-logic](../../skills/principle-types-before-logic/SKILL.md) principle carries concrete TypeScript rules in [`references/typescript.md`](../../skills/principle-types-before-logic/references/typescript.md): discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. The agent reads them when it applies that principle to `.ts` or `.tsx` work.
+The [types-before-logic](../../principles/types-before-logic.md) principle carries concrete TypeScript rules in [`references/typescript.md`](../../principles/references/typescript.md): discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. The agent reads them when it applies that principle to `.ts` or `.tsx` work.
 
 ## Clean before you commit
 
-Before the [open-pr manual](../../manuals/open-pr.md) commits anything, it shows you the commit list and each message and waits for your approval. Commit messages and the PR description are written in your language, in detail: what changed, how it was verified, and the impact scope. The rules apply [`/remove-ai-tells`](../../skills/remove-ai-tells/SKILL.md) to that prose. To clean the code itself, ask in plain words: remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
+Before the [open-pr manual](../../manuals/open-pr.md) commits anything, it shows you the commit list and each message and waits for your approval. Commit messages and the PR description are written in your language, in detail: what changed, how it was verified, and the impact scope. The rules apply [`/lint-prose`](../../skills/lint-prose/SKILL.md) to that prose. To clean the code itself, ask in plain words: remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
 
-For prose, `/remove-ai-tells` takes a target and any extra rules you have:
+For prose, `/lint-prose` takes a target and any extra rules you have:
 
 ```text
-/remove-ai-tells the readme changes, no emdashes
+/lint-prose the readme changes, no emdashes
 ```
 
 You'll develop your own shorthand. The skill reads intent fine from terse prompts like `remove the ai tells, tighten it`.
@@ -76,7 +76,7 @@ Comments need their own pass, and not from the agent that wrote them. An author 
 
 [`/purge-comments`](../../skills/purge-comments/SKILL.md) spawns [Comment Hunter](../../agents/comment-hunter.md), a read-only reviewer with a short keep list: license headers, doc comments on a public API, links that explain what code can't, behavior forced by an external dependency you can't reshape. Everything else goes. A surprise in your own code gets no such pass. The comment comes back as a refactor flag, and `/purge-comments` fixes the flags it accepts at the root cause. When a comment claims a constraint, "do not remove", the skill offers to encode the claim as a type, test, or lint. Either way, the comment comes out.
 
-The division of labor is worth keeping straight. `/remove-ai-tells` cleans slop out of prose, and `/purge-comments` hands the comments to a reviewer who didn't write them.
+The division of labor is worth keeping straight. `/lint-prose` cleans slop out of prose, and `/purge-comments` hands the comments to a reviewer who didn't write them.
 
 **Pitfall:** cleanup is not optional polish. A diff with narrating comments and defensive dead weight reads as unfinished to reviewers, and the extra code is where the next bug hides. If the diff feels padded, ask for the cleanup before you approve the commit, not after review calls it out.
 

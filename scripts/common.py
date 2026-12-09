@@ -13,7 +13,7 @@ from pathlib import Path
 GATE_ROOT = Path.home() / ".claude" / "code-buddy" / "gates"
 # Gate file content for a gate that stays open until `off` (autonomous runs have no fixed length).
 RUN_MODE = "run"
-# Never-block autonomy: one state file per session (autonomy-<session>.unlock), so sessions never share or overwrite it.
+# Autopilot autonomy: one state file per session (autonomy-<session>.unlock), so sessions never share or overwrite it.
 AUTONOMY_GATE = "autonomy"
 UNSAFE_NAME_CHARS = re.compile(r"[^A-Za-z0-9_-]")
 
@@ -78,7 +78,7 @@ def autonomy_files(project_dir):
 
 
 def enable_autonomy(project_dir, session_id):
-    """Turn on never-block autonomy for this session only. The hooks read it directly, so no project-wide gate is opened."""
+    """Turn on autopilot autonomy for this session only. The hooks read it directly, so no project-wide gate is opened."""
     write_gate(autonomy_gate_name(session_id), project_dir, session_id)
 
 

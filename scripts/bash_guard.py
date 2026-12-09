@@ -15,7 +15,7 @@ TEST_FILE_PATH = re.compile(
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree"}
 # Confirmation tiers. LOCAL only touches this checkout, SHIP is visible to others, ALWAYS is never waived.
 LOCAL, SHIP, ALWAYS = "local", "ship", "always"
-# What lets each tier through silently: the build gate in run mode, or never-block autonomy.
+# What lets each tier through silently: the build gate in run mode, or autopilot autonomy.
 TIER_PASSES = {LOCAL: lambda run_mode, autonomous: run_mode or autonomous,
                SHIP: lambda run_mode, autonomous: autonomous,
                ALWAYS: lambda run_mode, autonomous: False}
@@ -357,7 +357,7 @@ def main():
             dangers.append("DROP/TRUNCATE SQL")
         if dangers:
             emit_decision("deny", f"[code-buddy] Irreversible command blocked by default: {', '.join(dangers)}. Explain the impact and "
-                                  "recovery to the user, and run it only after the user opens /code-buddy:danger on [minutes].")
+                                  "recovery to the user, and run it only after the user opens /code-buddy:open-gate on [minutes].")
             return
 
     if any(is_pr_create_without_base(s["tokens"]) for s in segments):

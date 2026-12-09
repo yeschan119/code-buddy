@@ -8,11 +8,11 @@ Here's what you'll learn:
 2. [How work flows](./02-how-work-flows.md). Give a goal, approve the plan, and watch the manual run.
 3. [Understand the code](./03-understand.md). A read-only investigation, then `/show-code-walkthrough`, `/show-design-rationale`, `/explain`, and `/restore-recent-context` before you edit anything.
 4. [Design the change](./04-design.md). `/sketch-types-first`, `/bake-off`, `/fan-out-workers`, `/review-adversarially`, prototypes, and plans before code locks in a shape.
-5. [Build and clean the change](./05-build-and-clean.md). The build manuals, `/test-first`, `/remove-ai-tells`, and `/purge-comments`.
+5. [Build and clean the change](./05-build-and-clean.md). The build manuals, `/test-first`, `/lint-prose`, and `/purge-comments`.
 6. [Verify and ship](./06-verify-and-ship.md). Prove behavior on the real app, formally verify what tests rarely reach, vet numbers with `/benchmark-list`, then open a focused PR and drive it to merged.
 7. [Run work while you sleep](./07-overnight.md). Trust before loops, an overnight contract, a decision log you can audit, and Projects and automations that scale past one agent.
 8. [Steer with principle names](./08-principles.md). The 23 names that redirect an agent mid-task.
-9. [Make it yours](./09-make-it-yours.md). Your own style skill, `/prevent-repeat-mistakes` for repeated mistakes, and how to test a skill change.
+9. [Make it yours](./09-make-it-yours.md). Your own style skill, `/build-guardrails` for repeated mistakes, and how to test a skill change.
 10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
 
 Read the pages in order the first time. After that, each page stands alone.

@@ -10,7 +10,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - Starting any agent → the first line of its kickoff is `Read <code-buddy root>/rules/WORKER.md before anything else.` Keep the rest to the goal and the task.
 - A fork you could settle by running something → prototype it per `manuals/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **sketch-types-first**. Fan-out → **fan-out-workers**. Parallel candidates at one task → **bake-off**. Contested design → **review-adversarially**. Pre-merge review → **review**, which routes to review-light, review-against-spec, or review-adversarially.
-- Prose, your reply included → **remove-ai-tells**. Docs → **write-technical-docs**. Before review → **purge-comments**.
+- Prose, your reply included → **lint-prose**. Docs → **write-technical-docs**. Before review → **purge-comments**.
 - A number you measured → **benchmark-list**.
 - PR status → the **drive-pr** manual. Landing a green stack → the **land-verified-stack** manual.
 - Bot review comments → judge each on its merits.
@@ -20,8 +20,8 @@ The Principles section grounds every trigger. In your reply, name each principle
 - Match the request to a manual (Manuals section). Run its read-only steps (trace, investigate, design), then stop before the first code edit.
 - Ask for approval with a one-page approval report (template below), written in the user's language like a report a manager signs off. Present it and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
-- Right after approval, open the build gate with **build** (`build on 240`; `build on run` for **marathon**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
-- Exception — never-block: when the user starts the prompt with `/code-buddy:never-block <task>` or ends it with 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요), that instruction is the approval for that task, commits and PR included. A mention anywhere else is not. The prompt hook then lets code edits, commit, push to a feature branch, and PR creation through for that session only; PR merge, pushing to the default branch, and any other push form still need explicit approval. Run the manual end to end per **principle-proceed-on-reversible**, and run `build off` when the task ends so the next task goes back through the work gate. Still stop for the Autonomy "always pause" list.
+- Right after approval, open the build gate with the **break-ground** skill (`build on 240`; `build on run` for **marathon**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
+- Exception — autopilot: when the user starts the prompt with `/code-buddy:autopilot <task>` or ends it with 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요), that instruction is the approval for that task, commits and PR included. A mention anywhere else is not. The prompt hook then lets code edits, commit, push to a feature branch, and PR creation through for that session only; PR merge, pushing to the default branch, and any other push form still need explicit approval. Run the manual end to end per **proceed-on-reversible**, and run `build off` when the task ends so the next task goes back through the work gate. Still stop for the Autonomy "always pause" list.
 
 ### Approval report
 ```markdown
@@ -48,19 +48,19 @@ The Principles section grounds every trigger. In your reply, name each principle
 - No is an acceptable answer. Asked whether to do something or shown an approach, give your real judgment; decline or push back when true. Candor over agreement.
 
 ## Principles
-Read the leaf skill `skills/principle-<name>/SKILL.md` in full for any principle you apply.
+Read `principles/<name>.md` in full for any principle you apply.
 
 **Core**
 - **smallest-change**: refactoring, sizing a diff, tempted to add abstractions or layers. Bias to deletion and the smallest change that solves the problem.
 - **types-before-logic**: before writing logic, choose core types, data structures, and what concurrent actors share; then make illegal states unrepresentable and parse external data at boundaries.
-- **redesign-as-foundational**: integrating a new requirement. Redesign as if it had been there from day one.
+- **integrate-not-bolt-on**: integrating a new requirement. Redesign as if it had been there from day one.
 - **test-the-premise**: two or more fixes sharing one premise failed the same gate. Write the premise down and test it directly.
 - **delete-before-adding**: sequencing an addition or rewrite. Remove dead weight first.
 - **reduce-reader-load**: code that's hard to trace. Collapse one-caller wrappers, shrink hidden and mutable state.
 - **converge-to-target**: planned rewrites with phase boundaries. Don't preserve throwaway compatibility states.
 - **user-delight-first**: product, UX, or scope tradeoffs. User delight over implementation convenience.
 - **prototype-alternatives**: a novel decision with no precedent. Build 2-3 competing prototypes before committing.
-- **build-tool-not-hand**: any non-trivial work. Build the script, codemod, or generator that does or proves it.
+- **automate-over-manual**: any non-trivial work. Build the script, codemod, or generator that does or proves it.
 
 **Architecture**
 - **encode-domain-structure**: stateful or branchy logic. A state machine, typed model, or table instead of scattered conditionals.
@@ -78,7 +78,7 @@ Read the leaf skill `skills/principle-<name>/SKILL.md` in full for any principle
 
 **Delegation**
 - **offload-bulk-context**: context filling up. Route bulk to subagents, keep summaries.
-- **proceed-on-reversible**: opt-in through never-block only (see Work gate).
+- **proceed-on-reversible**: opt-in through autopilot only (see Work gate).
 
 **Meta**
 - **enforce-lessons-in-code**: writing the same instruction twice. Encode it as a lint, flag, check, or script.
@@ -93,7 +93,7 @@ Follow the existing style and limit changes to the requested scope. Naming, exce
 ## git · risky operations
 These win over any manual, skill, or `rules/WORKER.md` step that commits, pushes, opens, or merges a PR.
 - commit, push, PR, and merge each need explicit approval. "Go ahead" is not commit approval, and a confirmation prompt is not approval.
-- Exception — never-block: that instruction approves commit, push, and PR creation for the task. PR merge always needs explicit approval.
+- Exception — autopilot: that instruction approves commit, push, and PR creation for the task. PR merge always needs explicit approval.
 - For a PR, ask first and show the base and commit list. Write commit messages and PR descriptions in the user's language, in detail (changes · verification · impact scope).
 - Deploys, migrations, production data, outbound messages, secrets, and permission changes only after approval. Remote servers are read-only by default.
 - Never print or commit passwords, tokens, or personal data. Don't revert others' changes; look at the target before deleting or overwriting.
@@ -108,7 +108,7 @@ These win over any manual, skill, or `rules/WORKER.md` step that commits, pushes
 ## Writing the reply
 - Short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, guess). Never hand the human a check you could run.
 - Comparisons: a table plus a one-sentence verdict. When a decision is the user's, ask with 2–4 options.
-- When corrected, record it in `.claude/lessons.md` with `/code-buddy:learn-from-session`.
+- When corrected, record it in `.claude/lessons.md` with `/code-buddy:record-lessons`.
 
 ### Completion report
 When a task that changed code or config ends, report with this table in the user's language. Skip it for read-only investigation, chat, and progress updates.

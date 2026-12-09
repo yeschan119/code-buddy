@@ -10,7 +10,7 @@ The two most common design mistakes are taking the agent's first design and poli
 /decision-tree-interview i want users to be able to cancel part of an order.
 ```
 
-[`/decision-tree-interview`](../../skills/decision-tree-interview/SKILL.md) runs before any design. It maps the request as a tree of decisions and asks every question it can answer now in one round, each with a recommended option. Facts it can look up, it looks up. When nothing is left open and you confirm, the matched manual starts from those decisions. [`/build-adr`](../../skills/build-adr/SKILL.md) also writes the project's `GLOSSARY.md` and ADRs as terms and decisions settle. [`/to-spec`](../../skills/to-spec/SKILL.md) turns the result into a spec file.
+[`/decision-tree-interview`](../../skills/decision-tree-interview/SKILL.md) runs before any design. It maps the request as a tree of decisions and asks every question it can answer now in one round, each with a recommended option. Facts it can look up, it looks up. When nothing is left open and you confirm, the matched manual starts from those decisions. [`/decision-tree-with-adr`](../../skills/decision-tree-with-adr/SKILL.md) also writes the project's `GLOSSARY.md` and ADRs as terms and decisions settle. [`/write-spec`](../../skills/write-spec/SKILL.md) turns the result into a spec file.
 
 ![Three robots draft competing bridge models at their own tables under /sketch-types-first, /bake-off, and /review-adversarially panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
 

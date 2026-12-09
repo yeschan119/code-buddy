@@ -25,7 +25,7 @@ def build_context(project_dir):
         "[code-buddy] Apply the rules below for this entire session.",
         rules,
         f"Gate command: {gate_command} <build|danger|testfile> <on [minutes]|on run (build only)|off|status>"
-        f" · {gate_command} autonomy <off|status> (never-block autonomy turns on only from /code-buddy:never-block or a prompt ending with 묻지 말고 진행)",
+        f" · {gate_command} autonomy <off|status> (autopilot autonomy turns on only from /code-buddy:autopilot or a prompt ending with 묻지 말고 진행)",
         f"code-buddy root (manuals/, skills/, rules/ incl. WORKER.md; pass to subagents): {PLUGIN_ROOT}",
     ]
     lessons = read_recent_lessons(project_dir)

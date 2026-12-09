@@ -1,4 +1,4 @@
-"""UserPromptSubmit hook — reminds Claude to match a work request to a manual, and turns on never-block autonomy when the prompt asks for it."""
+"""UserPromptSubmit hook — reminds Claude to match a work request to a manual, and turns on autopilot autonomy when the prompt asks for it."""
 import json
 import re
 
@@ -15,18 +15,18 @@ REMINDER = (
 # A slash command is one token like /name or /plugin:name; a path such as /Users/x.py is not.
 SLASH_COMMAND = re.compile(r"^/[\w.:-]+(\s|$)")
 # The user's own words are the approval for the task, so only an unambiguous directive counts, never a mention:
-# the /code-buddy:never-block command, or 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요) as the prompt's last words.
-NEVER_BLOCK_COMMAND = re.compile(r"^/(code-buddy:)?never-block(\s|$)")
-NEVER_BLOCK_KO = re.compile(r"(?<![^\s,.!~;])묻지\s?말고\s?진행(?:해\s?(?:줘요|줘|주세요|라|요)?|하세요|하자|하라)?[\s.!~]*\Z")
+# the /code-buddy:autopilot command, or 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요) as the prompt's last words.
+AUTOPILOT_COMMAND = re.compile(r"^/(code-buddy:)?autopilot(\s|$)")
+AUTOPILOT_KO = re.compile(r"(?<![^\s,.!~;])묻지\s?말고\s?진행(?:해\s?(?:줘요|줘|주세요|라|요)?|하세요|하자|하라)?[\s.!~]*\Z")
 AUTONOMY_NOTE = (
-    " [code-buddy] Never-block autonomy is on for this session: code edits pass the build approval gate and commit, push "
+    " [code-buddy] Autopilot autonomy is on for this session: code edits pass the build approval gate and commit, push "
     "and PR creation go through without a prompt, while PR merge, pushing to the default branch, irreversible "
     "commands, sudo and the rest of the Autonomy \"always pause\" list still stop."
 )
 
 
-def wants_never_block(prompt):
-    return bool(NEVER_BLOCK_COMMAND.match(prompt) or NEVER_BLOCK_KO.search(prompt))
+def wants_autopilot(prompt):
+    return bool(AUTOPILOT_COMMAND.match(prompt) or AUTOPILOT_KO.search(prompt))
 
 
 def turn_on_autonomy(payload):
@@ -51,7 +51,7 @@ def main():
         return
     is_slash_command = bool(SLASH_COMMAND.match(prompt))
     context = "" if is_slash_command else REMINDER
-    if wants_never_block(prompt) and turn_on_autonomy(payload):
+    if wants_autopilot(prompt) and turn_on_autonomy(payload):
         context += AUTONOMY_NOTE
     if not context:
         return

@@ -95,7 +95,7 @@ You get faster, slower, no measurable difference, or inconclusive, with the run 
 ## Stop correcting the same mistake
 
 ```text
-/prevent-repeat-mistakes agents keep adding new config flags without registering them in the schema
+/build-guardrails agents keep adding new config flags without registering them in the schema
 ```
 
 The fix lands in the repo as architecture, a type, a lint, or a test, so the next agent can't make the mistake.
@@ -129,7 +129,7 @@ apply prove-on-real-artifact. show me the real output, not the build log.
 ```
 
 ```text
-/remove-ai-tells that, no emdashes
+/lint-prose that, no emdashes
 ```
 
 You rarely need more words. You need the right name, and [the principles page](./08-principles.md) is the vocabulary.
@@ -152,7 +152,7 @@ You rarely need more words. You need the right name, and [the principles page](.
 - **Parallel agents in one worktree.** They overwrite each other, and nobody can tell which agent changed what. Run them as cloud agents, or say "own worktree per attempt".
 - **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
 - **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `/benchmark-list` before the number goes anywhere.
-- **Correcting the same mistake by hand.** A correction in chat helps one run. `/prevent-repeat-mistakes` fixes the repo so no later run repeats it.
+- **Correcting the same mistake by hand.** A correction in chat helps one run. `/build-guardrails` fixes the repo so no later run repeats it.
 - **Using `/bake-off` for coverage.** `/bake-off` repeats one design or code brief, then picks a base and grafts the best parts. `/fan-out-workers` partitions slices or declared race arms and aggregates one report.
 - **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/review-adversarially` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
 - **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "omit the model field so the subagent inherits the parent chat model." [Setup](./01-setup.md) covers the roles.

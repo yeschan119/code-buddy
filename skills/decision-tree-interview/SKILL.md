@@ -25,4 +25,4 @@ Map the request as a **design tree**: every decision branches into the decisions
 
 Close with a short list of the settled decisions, each with its answer. Ask the user to confirm it is the shared understanding. Do not design or edit code before they confirm.
 
-After confirmation, return to the matched manual's first step. The settled decisions are the evidence for the approval report's **Current state** and **Options**, and the scope the work gate approves. To keep them as a document, run the **to-spec** skill.
+After confirmation, return to the matched manual's first step. The settled decisions are the evidence for the approval report's **Current state** and **Options**, and the scope the work gate approves. To keep them as a document, run the **write-spec** skill.

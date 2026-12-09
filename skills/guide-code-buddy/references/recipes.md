@@ -40,9 +40,9 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 
 ## Away and back
 
-- `/code-buddy:never-block im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. /loop until done. if you're truly stuck after a few hours, stop and write up why.`
+- `/code-buddy:autopilot im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. /loop until done. if you're truly stuck after a few hours, stop and write up why.`
 - `/log-decisions catch me up on what you did last night.` Read its Attention section first.
 - `/catch-me-up` catches you up on this chat since your last message and lists every call that waits on you.
 - `full autopilot on this queue. each item is independent.`
 - `autopilot these changes, but don't merge. i'll land them.`
-- `/learn-from-session capture what we learned so the next run doesn't repeat it.` It records lessons in `.claude/lessons.md`. Approve only skill edits that change a future decision.
+- `/record-lessons capture what we learned so the next run doesn't repeat it.` It records lessons in `.claude/lessons.md`. Approve only skill edits that change a future decision.

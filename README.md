@@ -26,12 +26,13 @@ flowchart TD
   end
   W -.checked by.-> DG
   P -.checked by.-> BG
-  BG -.unlock.-> UR["/danger · /testfile<br/>gate commands, user only"]
+  BG -.unlock.-> UR["/open-gate · /test-commit-gate<br/>gate commands, user only"]
 
   subgraph Assets[Plugin contents]
     RU["rules/<br/>RULES · WORKER · STYLE"]
     MA[manuals/ 22]
-    SK["skills/ 40 + principles 23"]
+    SK[skills/ 40]
+    PR[principles/ 23]
     AG["agents/<br/>delegate-worker · comment-hunter"]
   end
 ```
@@ -83,23 +84,24 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `rules/WORKER.md` | Rules every subagent reads first (no questions, no commit/PR without the operator's approval) |
 | | `rules/STYLE.md` | Naming, exception and logging standards. Not injected; read when designing or reviewing |
 | Manuals | `manuals/*.md` | 22 step lists matched to the request (debug-with-proof, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
-| Skills | `/code-buddy:build` | Opens/locks the build approval gate: `on [minutes|run]` · `off` · `status` |
-| | `/code-buddy:learn-from-session` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
-| | `/code-buddy:danger` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status` (user only) |
-| | `/code-buddy:testfile` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
-| | `/code-buddy:never-block <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:build off` ends it (user only) |
+| Skills | `/code-buddy:break-ground` | Opens/locks the build approval gate: `on [minutes|run]` · `off` · `status` |
+| | `/code-buddy:record-lessons` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
+| | `/code-buddy:open-gate` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status` (user only) |
+| | `/code-buddy:test-commit-gate` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
+| | `/code-buddy:autopilot <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:break-ground off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | 57 more | 34 engineering skills and 23 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| | 34 more | Engineering skills — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| Principles | `principles/*.md` | 23 decision rules. `RULES.md` lists when each applies, and Claude reads the file at that moment. Not skills: no slash command, no auto-invocation — see [Principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
-| | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on never-block autonomy for `/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
+| | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on autopilot autonomy for `/code-buddy:autopilot <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
 | | `bash_guard.py` | Blocks irreversible commands, asks before test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations |
 | | `build_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
 | Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:toggle-statusline` on/off |
 
 ## How it works
 
-**Build gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:build on 30` and lock it again with `/code-buddy:build off` when done. Start the prompt with `/code-buddy:never-block <task>`, or end it with "묻지 말고 진행", and the prompt hook lets code edits through for that one session (other sessions stay locked), so the task runs end to end: commit, a plain push to a feature branch, and PR creation stop asking as well, while PR merge, pushing to the default branch, other push forms, `sudo` and the other irreversible actions still stop. Mentioning the phrase anywhere else does not turn it on.
+**Build gate** — locked by default. Claude matches the request to a manual, runs its read-only steps, shows a one-page approval report, and opens the gate only after you approve. The command that opens the gate always triggers a confirmation prompt. For a simple fix, open it yourself with `/code-buddy:break-ground on 30` and lock it again with `/code-buddy:break-ground off` when done. Start the prompt with `/code-buddy:autopilot <task>`, or end it with "묻지 말고 진행", and the prompt hook lets code edits through for that one session (other sessions stay locked), so the task runs end to end: commit, a plain push to a feature branch, and PR creation stop asking as well, while PR merge, pushing to the default branch, other push forms, `sudo` and the other irreversible actions still stop. Mentioning the phrase anywhere else does not turn it on.
 
 **Completion report** — when a task that changed code or config ends, Claude reports with a fixed table (manual · changed files · verification · impact scope · remaining risks). If verification did not run, the report is titled "Unverified". Commit, push and PR are asked for separately, after the table.
 
@@ -107,16 +109,16 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 | Level | Command | How to allow |
 |---|---|---|
-| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, `branch -D` and tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:danger on [min]` |
+| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, `branch -D` and tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:open-gate on [min]` |
 | Block | `gh pr create` without `--base` | Specify `--base` |
-| Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…` (not `switch -c`/`checkout -b` or listing forms like `branch -a`, `remote -v`), `rm`, `chmod`, `chown` outside temp dirs, package installs, `docker up/down/stop/restart/build` | Approve in the prompt — skipped while the build gate is in run mode or never-block is on |
-| Confirm · ship | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | Approve in the prompt — skipped while `/code-buddy:testfile` or never-block is on |
-| Confirm · ship | `git commit`, `git push [-u] [remote] [branch]` to a feature branch, `gh pr create/close/reopen` | Approve in the prompt — skipped while never-block is on |
+| Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…` (not `switch -c`/`checkout -b` or listing forms like `branch -a`, `remote -v`), `rm`, `chmod`, `chown` outside temp dirs, package installs, `docker up/down/stop/restart/build` | Approve in the prompt — skipped while the build gate is in run mode or autopilot is on |
+| Confirm · ship | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | Approve in the prompt — skipped while `/code-buddy:test-commit-gate` or autopilot is on |
+| Confirm · ship | `git commit`, `git push [-u] [remote] [branch]` to a feature branch, `gh pr create/close/reopen` | Approve in the prompt — skipped while autopilot is on |
 | Confirm · always | `sudo`, `gh pr merge`, `git push` to the default branch, `gh repo`/`gh release` changes, `gh api` writes and GraphQL mutations, `docker rm/rmi/kill`, package publish, running migrations (`alembic`, `manage.py migrate`, `db:migrate`…) | Approve in the confirmation prompt — never skipped |
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
-**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/code-buddy:build on run` keeps the build gate open with no expiry until `off` (build gate only). A never-block prompt also writes `autonomy-<session>.unlock`, which applies to that one session; `/code-buddy:build off` ends it.
+**Gate state** is stored in `~/.claude/code-buddy/gates/`, not in the repo, and relocks automatically once it expires (default 15–30 min, max 480 min). So nothing is left behind in the repo. For an autonomous run, `/code-buddy:break-ground on run` keeps the build gate open with no expiry until `off` (build gate only). A autopilot prompt also writes `autonomy-<session>.unlock`, which applies to that one session; `/code-buddy:break-ground off` ends it.
 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 
@@ -163,9 +165,9 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 |---|---|
 | [`/code-buddy:guide-code-buddy`](./skills/guide-code-buddy/SKILL.md) | you're new to code-buddy, or unsure which skill, manual, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/guide-code-buddy`. |
 | [`/code-buddy:decision-tree-interview`](./skills/decision-tree-interview/SKILL.md) | the request leaves product or scope decisions open and you want to be interviewed before any design or code. asks round by round with a recommended option per question, looks up facts itself instead of asking you, and stops when every decision is settled and you confirm. the matched manual also runs it on its own when requirements are unclear. |
-| [`/code-buddy:build-adr`](./skills/build-adr/SKILL.md) | you want what `/decision-tree-interview` does, plus the project's `GLOSSARY.md` and ADRs written as terms and decisions settle, via [`domain-modeling`](./skills/domain-modeling/SKILL.md). runs only when you type `/build-adr`. |
-| [`/code-buddy:to-spec`](./skills/to-spec/SKILL.md) | the interview is done and you want it as a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. no new questions. runs only when you type `/to-spec`. |
-| [`/code-buddy:to-questionnaire`](./skills/to-questionnaire/SKILL.md) | a decision needs someone else's knowledge. asks you only who it goes to and what you need back, then writes a markdown questionnaire for them. runs only when you type `/to-questionnaire`. |
+| [`/code-buddy:decision-tree-with-adr`](./skills/decision-tree-with-adr/SKILL.md) | you want what `/decision-tree-interview` does, plus the project's `GLOSSARY.md` and ADRs written as terms and decisions settle, via [`domain-modeling`](./skills/domain-modeling/SKILL.md). runs only when you type `/decision-tree-with-adr`. |
+| [`/code-buddy:write-spec`](./skills/write-spec/SKILL.md) | the interview is done and you want it as a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. no new questions. runs only when you type `/write-spec`. |
+| [`/code-buddy:write-questionnaire`](./skills/write-questionnaire/SKILL.md) | a decision needs someone else's knowledge. asks you only who it goes to and what you need back, then writes a markdown questionnaire for them. runs only when you type `/write-questionnaire`. |
 | [`/code-buddy:research`](./skills/research/SKILL.md) | a decision waits on outside facts. a background worker reads primary sources and saves cited findings as a markdown file in the repo. |
 | [`/code-buddy:show-code-walkthrough`](./skills/show-code-walkthrough/SKILL.md) | you want a walkthrough of how a subsystem works. |
 | [`/code-buddy:show-design-rationale`](./skills/show-design-rationale/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
@@ -181,8 +183,8 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | [`/code-buddy:review-against-spec`](./skills/review-against-spec/SKILL.md) | you built from a spec and want the diff checked against it: requirements missing or partial, behavior nobody asked for, and requirements implemented wrong, each quoting the spec line. reports only. runs only when you type `/review-against-spec`. |
 | [`/code-buddy:capture-my-work`](./skills/capture-my-work/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`/code-buddy:assign-agent-models`](./skills/assign-agent-models/SKILL.md) | you want to pick which models code-buddy uses per role. detects your models and writes a config rule. |
-| [`/code-buddy:learn-from-session`](./skills/learn-from-session/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
-| [`/code-buddy:prevent-repeat-mistakes`](./skills/prevent-repeat-mistakes/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
+| [`/code-buddy:record-lessons`](./skills/record-lessons/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
+| [`/code-buddy:build-guardrails`](./skills/build-guardrails/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
 | [`/code-buddy:explain`](./skills/explain/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. asks your level first (junior, mid, senior) unless you name it, then runs how + why and weaves one plain explanation at that level, built up diagram by diagram. also runs on "설명해". |
 | [`/code-buddy:test-first`](./skills/test-first/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
 | [`/code-buddy:benchmark-list`](./skills/benchmark-list/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
@@ -193,7 +195,7 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | [`/code-buddy:sync-app-verifier`](./skills/sync-app-verifier/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
 | [`/code-buddy:build-tla-verifier`](./skills/build-tla-verifier/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill to recheck it on every change. |
 | [`/code-buddy:check-tla-model`](./skills/check-tla-model/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
-| [`/code-buddy:remove-ai-tells`](./skills/remove-ai-tells/SKILL.md) | you're cleaning up writing. removes AI tells. |
+| [`/code-buddy:lint-prose`](./skills/lint-prose/SKILL.md) | you're cleaning up writing. removes AI tells. |
 | [`/code-buddy:write-technical-docs`](./skills/write-technical-docs/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
 
 </details>
@@ -203,29 +205,29 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 
 | principle | group | rule |
 |---|---|---|
-| [smallest-change](./skills/principle-smallest-change/SKILL.md) | core | Bias toward deletion and the smallest change that solves the problem. |
-| [types-before-logic](./skills/principle-types-before-logic/SKILL.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right, then make illegal states unrepresentable: brand primitives, parse at boundaries, exhaust variants. TypeScript rules in its `references/typescript.md`. |
-| [redesign-as-foundational](./skills/principle-redesign-as-foundational/SKILL.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
-| [test-the-premise](./skills/principle-test-the-premise/SKILL.md) | core | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. |
-| [delete-before-adding](./skills/principle-delete-before-adding/SKILL.md) | core | Remove dead weight, redundant validators, and stub references first, then build on the simpler base. |
-| [reduce-reader-load](./skills/principle-reduce-reader-load/SKILL.md) | core | Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
-| [converge-to-target](./skills/principle-converge-to-target/SKILL.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
-| [user-delight-first](./skills/principle-user-delight-first/SKILL.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
-| [prototype-alternatives](./skills/principle-prototype-alternatives/SKILL.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
-| [build-tool-not-hand](./skills/principle-build-tool-not-hand/SKILL.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
-| [encode-domain-structure](./skills/principle-encode-domain-structure/SKILL.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
-| [guard-at-boundaries](./skills/principle-guard-at-boundaries/SKILL.md) | architecture | Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
-| [idempotent-operations](./skills/principle-idempotent-operations/SKILL.md) | architecture | Converge to the same end state regardless of partial prior runs. |
-| [migrate-then-delete-legacy](./skills/principle-migrate-then-delete-legacy/SKILL.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
-| [split-shared-state](./skills/principle-split-shared-state/SKILL.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
-| [prove-on-real-artifact](./skills/principle-prove-on-real-artifact/SKILL.md) | verification | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'. |
-| [fix-root-cause](./skills/principle-fix-root-cause/SKILL.md) | verification | Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate. |
-| [verify-in-small-units](./skills/principle-verify-in-small-units/SKILL.md) | verification | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer. |
-| [test-observable-behavior](./skills/principle-test-observable-behavior/SKILL.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
-| [explain-measurements](./skills/principle-explain-measurements/SKILL.md) | verification | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. |
-| [offload-bulk-context](./skills/principle-offload-bulk-context/SKILL.md) | delegation | Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
-| [proceed-on-reversible](./skills/principle-proceed-on-reversible/SKILL.md) | delegation | Proceed, present the result, let the human course-correct after the fact; reserve confirmation for irreversible actions. |
-| [enforce-lessons-in-code](./skills/principle-enforce-lessons-in-code/SKILL.md) | meta | Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
+| [smallest-change](./principles/smallest-change.md) | core | Bias toward deletion and the smallest change that solves the problem. |
+| [types-before-logic](./principles/types-before-logic.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right, then make illegal states unrepresentable: brand primitives, parse at boundaries, exhaust variants. TypeScript rules in its `references/typescript.md`. |
+| [integrate-not-bolt-on](./principles/integrate-not-bolt-on.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
+| [test-the-premise](./principles/test-the-premise.md) | core | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. |
+| [delete-before-adding](./principles/delete-before-adding.md) | core | Remove dead weight, redundant validators, and stub references first, then build on the simpler base. |
+| [reduce-reader-load](./principles/reduce-reader-load.md) | core | Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
+| [converge-to-target](./principles/converge-to-target.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
+| [user-delight-first](./principles/user-delight-first.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
+| [prototype-alternatives](./principles/prototype-alternatives.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
+| [automate-over-manual](./principles/automate-over-manual.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
+| [encode-domain-structure](./principles/encode-domain-structure.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
+| [guard-at-boundaries](./principles/guard-at-boundaries.md) | architecture | Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
+| [idempotent-operations](./principles/idempotent-operations.md) | architecture | Converge to the same end state regardless of partial prior runs. |
+| [migrate-then-delete-legacy](./principles/migrate-then-delete-legacy.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
+| [split-shared-state](./principles/split-shared-state.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
+| [prove-on-real-artifact](./principles/prove-on-real-artifact.md) | verification | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'. |
+| [fix-root-cause](./principles/fix-root-cause.md) | verification | Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate. |
+| [verify-in-small-units](./principles/verify-in-small-units.md) | verification | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer. |
+| [test-observable-behavior](./principles/test-observable-behavior.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
+| [explain-measurements](./principles/explain-measurements.md) | verification | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. |
+| [offload-bulk-context](./principles/offload-bulk-context.md) | delegation | Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
+| [proceed-on-reversible](./principles/proceed-on-reversible.md) | delegation | Proceed, present the result, let the human course-correct after the fact; reserve confirmation for irreversible actions. |
+| [enforce-lessons-in-code](./principles/enforce-lessons-in-code.md) | meta | Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
 
 </details>
 
@@ -294,7 +296,7 @@ While you work, a separate agent records observations, and at the start of the n
   - Ask something like "how did we fix that auth bug last time?" and the `mem-search` skill finds past records.
   - Browse records, sessions and settings at `/viewer` on the worker address printed at startup.
   - Installation asks you to log in and choose a memory provider (paid observer trial, your own API key, or an Anthropic plan). Anonymous usage telemetry is on by default; turn it off with `npx claude-mem telemetry disable`.
-  - code-buddy's `/code-buddy:learn-from-session` explicitly records only lessons from user corrections, while claude-mem automatically records all of your work.
+  - code-buddy's `/code-buddy:record-lessons` explicitly records only lessons from user corrections, while claude-mem automatically records all of your work.
 
 </details>
 
