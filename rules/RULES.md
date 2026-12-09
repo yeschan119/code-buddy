@@ -9,6 +9,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - First message → restate the user's goal and the smallest change that meets it. Open each subagent brief and final report with the goal.
 - Starting any agent → the first line of its kickoff is `Read <code-buddy root>/rules/WORKER.md before anything else.` Keep the rest to the goal and the task.
 - A fork you could settle by running something → prototype it per `manuals/prototype.md` instead of asking.
+- A request that leaves product or scope decisions open, in any manual → **decision-tree-interview** before design.
 - Code → name the data shape first. Across a function boundary → **sketch-types-first**. Fan-out → **fan-out-workers**. Parallel candidates at one task → **bake-off**. Contested design → **review-adversarially**. Pre-merge review → **review**, which routes to review-light, review-against-spec, or review-adversarially.
 - Prose, your reply included → **lint-prose**. Docs → **write-technical-docs**. Before review → **purge-comments**.
 - A number you measured → **benchmark-list**.
