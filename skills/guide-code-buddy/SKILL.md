@@ -104,7 +104,7 @@ The default answer is to describe the task and let the matched manual run the ot
 | Stop agents from repeating the same mistakes in this repo | [`/build-guardrails`](../build-guardrails/SKILL.md) |
 | Find their way around code-buddy | `/guide-code-buddy` |
 
-If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
+If a skill directory next to this one is missing from the table, read its frontmatter and route by its description.
 
 Close calls:
 
@@ -135,7 +135,7 @@ A phrase such as "babysit this pr" can also start Cursor's own skill for the sam
 
 code-buddy has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking for a plan runs the [milestones manual](../../manuals/milestones.md), which writes the plan and doesn't implement it. For a design question, the [prototype manual](../../manuals/prototype.md) or `/sketch-types-first` settles it in code first.
 
-Principles are one-rule skills indexed in the Principles section of [`RULES.md`](../../rules/RULES.md). The agent reads one when the task triggers it and cites it in its reply. The user rarely invokes one. They steer with the names instead, as in "apply prove-on-real-artifact. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
+Principles are one-rule files in [`principles/`](../../principles/), indexed in the Principles section of [`RULES.md`](../../rules/RULES.md). They are not skills. The agent reads one when the task triggers it and cites it in its reply. The user rarely invokes one. They steer with the names instead, as in "apply prove-on-real-artifact. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
 ## Fix a run that went wrong
 
