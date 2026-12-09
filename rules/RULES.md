@@ -74,7 +74,7 @@ Read `principles/<name>.md` in full for any principle you apply.
 - **fix-root-cause**: debugging. Fix where the system first went wrong.
 - **verify-in-small-units**: multi-step work. Small units that each end in a check.
 - **test-observable-behavior**: writing or keeping a test. Assert what users of the code observe.
-- **explain-measurements**: before trusting or reporting a measured number. Find what limits it.
+- **vet-measurements**: before trusting or reporting a measured number. Find what limits it.
 
 **Delegation**
 - **offload-bulk-context**: context filling up. Route bulk to subagents, keep summaries.

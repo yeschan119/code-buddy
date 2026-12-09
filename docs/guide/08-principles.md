@@ -55,7 +55,7 @@ The verification principles define what counts as proof:
 - [fix-root-cause](../../principles/fix-root-cause.md) reproduces and traces to the cause before changing code.
 - [verify-in-small-units](../../principles/verify-in-small-units.md) ends each small unit in a check before starting the next.
 - [test-observable-behavior](../../principles/test-observable-behavior.md) asserts what the code's users can observe, so a test fails when that behavior breaks and survives a change to the internals.
-- [explain-measurements](../../principles/explain-measurements.md) names what limits a measured number and rules out that it measured something else, before anyone trusts or reports it. [`/benchmark-list`](../../skills/benchmark-list/SKILL.md) turns it into seven questions you answer from real runs.
+- [vet-measurements](../../principles/vet-measurements.md) names what limits a measured number and rules out that it measured something else, before anyone trusts or reports it. [`/benchmark-list`](../../skills/benchmark-list/SKILL.md) turns it into seven questions you answer from real runs.
 
 The delegation principles keep parallel work sane:
 
