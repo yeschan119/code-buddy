@@ -1,10 +1,10 @@
 ---
-name: learn-from-session
+name: record-lessons
 description: Mine this session for the user's corrections and durable learnings, then record project lessons in .claude/lessons.md and propose edits to the skills that should change. Use for "reflect", "record what we learned", "save a lesson", "log feedback" / "배운 거 기록", "교훈 남겨", "피드백 기록", and after the user corrects you.
 argument-hint: "[topic] (if omitted, inferred from the session)"
 ---
 
-# learn-from-session
+# record-lessons
 
 Topic: `$ARGUMENTS`
 
@@ -20,7 +20,7 @@ Keep a finding only if it will still hold in six months and would change what a 
 |---|---|
 | A rule for this project | a block in `.claude/lessons.md` (section 3). The session-start hook injects its latest 200 lines. |
 | A gap in a skill the session used | a proposed edit to that skill (section 4) |
-| Something a lint, script, or check could enforce | the backlog, not prose (**principle-enforce-lessons-in-code**); propose `/code-buddy:prevent-repeat-mistakes` to turn it into a lint, type, or test |
+| Something a lint, script, or check could enforce | the backlog, not prose (**principle-enforce-lessons-in-code**); propose `/code-buddy:build-guardrails` to turn it into a lint, type, or test |
 
 ## 3. Lesson blocks
 Number from the file: `grep -oE '^## L[0-9]+' .claude/lessons.md 2>/dev/null | grep -oE '[0-9]+' | sort -n | tail -1`, plus 1. With no file, start at L1 under a first line `# Project Lessons`. Append only, in the user's language:

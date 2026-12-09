@@ -7,11 +7,11 @@ from common import (AUTONOMY_GATE, RUN_MODE, autonomy_files, disable_autonomy, g
                     resolve_project_dir, write_gate)
 
 GATE_LABELS = {"build": "Build approval gate", "danger": "Dangerous command gate", "testfile": "Test file commit gate",
-               AUTONOMY_GATE: "Never-block autonomy"}
+               AUTONOMY_GATE: "Autopilot autonomy"}
 # Irreversible commands and test commits open briefly; the build gate opens for a working session.
 DEFAULT_MINUTES = {"build": 30, "danger": 15, "testfile": 15}
 # Slash command that operates each gate.
-GATE_COMMANDS = {"build": "code-buddy:build", "danger": "code-buddy:danger", "testfile": "code-buddy:testfile"}
+GATE_COMMANDS = {"build": "code-buddy:break-ground", "danger": "code-buddy:open-gate", "testfile": "code-buddy:test-commit-gate"}
 MAX_MINUTES = 480
 
 
@@ -50,7 +50,7 @@ def run_autonomy(action, project_dir):
     """Autonomy turns on only from the user's prompt, so only off and status are commands."""
     label = GATE_LABELS[AUTONOMY_GATE]
     if action == "on":
-        raise SystemExit(f"x {label} turns on only from /code-buddy:never-block or a prompt ending with 묻지 말고 진행")
+        raise SystemExit(f"x {label} turns on only from /code-buddy:autopilot or a prompt ending with 묻지 말고 진행")
     if action == "off":
         disable_autonomy(project_dir)
         print(f"🔒 {label} off")

@@ -20,7 +20,7 @@ Make the loop autonomous only after all four hold. Until then, run it while you 
 A good handoff has the goal, the finish condition, permissions, and an escape hatch. It doesn't need to be long:
 
 ```text
-/code-buddy:never-block im going to bed. migrate every caller to the new parser in a fresh worktree off <base>.
+/code-buddy:autopilot im going to bed. migrate every caller to the new parser in a fresh worktree off <base>.
 done means zero old callers, all parser fixtures pass, old api deleted.
 keep a decision log.
 /loop until done. if you're truly stuck after a few hours, stop and write up why.
@@ -31,7 +31,7 @@ Walk through what each line buys you:
 - "im going to bed" is a session override. The agent keeps going, but alone it still stops at the approval gate.
 - "done means..." turns the goal into checks every iteration can run.
 - "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
-- `/code-buddy:never-block` at the start is your approval for this task, commits and PR included, so the agent skips the approval table and the commit prompts. It has to lead the prompt; the word "never-block" in the middle of a sentence does nothing. It still stops before anything irreversible, such as a deploy, a force-push to a shared branch, or deleting data.
+- `/code-buddy:autopilot` at the start is your approval for this task, commits and PR included, so the agent skips the approval table and the commit prompts. It has to lead the prompt; the word "autopilot" in the middle of a sentence does nothing. It still stops before anything irreversible, such as a deploy, a force-push to a shared branch, or deleting data.
 - `/loop` is Cursor's built-in wake mechanism, not a code-buddy skill. The [marathon manual](../../manuals/marathon.md) uses it to re-check the finish condition on events or a heartbeat.
 - The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
 
@@ -105,7 +105,7 @@ A few habits help:
 One prompt can carry a whole Project, from research through execution:
 
 ```text
-refactor this repo so its architecture is more agent friendly. use /prevent-repeat-mistakes and /sketch-types-first on past commits and review comments to find the mistakes agents make most here. use /restore-recent-context for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with auto-pr or auto-merge, and ask me which.
+refactor this repo so its architecture is more agent friendly. use /build-guardrails and /sketch-types-first on past commits and review comments to find the mistakes agents make most here. use /restore-recent-context for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with auto-pr or auto-merge, and ask me which.
 ```
 
 ## Let loops start themselves

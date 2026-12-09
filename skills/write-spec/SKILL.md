@@ -1,10 +1,10 @@
 ---
-name: to-spec
-description: "Turn what the conversation already settled into a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. No interview, only synthesis. Use for /to-spec, usually after /decision-tree-interview or /build-adr."
+name: write-spec
+description: "Turn what the conversation already settled into a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. No interview, only synthesis. Use for /write-spec, usually after /decision-tree-interview or /decision-tree-with-adr."
 disable-model-invocation: true
 ---
 
-# to-spec
+# write-spec
 
 **Synthesize, don't interview.** Write down what the conversation and the code already settled. Anything still open goes in **Further Notes** as an open question, not into a new round of questions. **Implementation Decisions** holds only what was settled. Never decide a product or design question yourself to fill it.
 

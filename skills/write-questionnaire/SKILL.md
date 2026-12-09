@@ -1,10 +1,10 @@
 ---
-name: to-questionnaire
-description: "Turn a decision the user can't answer alone into a Markdown questionnaire for someone else to fill in, async or in a meeting. Use for /to-questionnaire."
+name: write-questionnaire
+description: "Turn a decision the user can't answer alone into a Markdown questionnaire for someone else to fill in, async or in a meeting. Use for /write-questionnaire."
 disable-model-invocation: true
 ---
 
-# to-questionnaire
+# write-questionnaire
 
 The recipient holds knowledge the user lacks. The questionnaire pulls it out of them.
 
@@ -12,7 +12,7 @@ The recipient holds knowledge the user lacks. The questionnaire pulls it out of 
 
 1. **Who is it going to?** Ask once for the recipient's role, expertise, and relationship to the user. This sets the tone and how much context the document carries. Done when you know what the recipient knows that the user doesn't.
 2. **What do you need back?** Ask once for the decisions or facts the user can't settle alone. Done when you have a concrete list of what the user must be able to decide afterward.
-3. **Write it.** Draft questions aimed at that gap with the template below. Write it to `to-questionnaire-<slug>.md` in the current directory and report the path. Done when every item from step 2 has a question.
+3. **Write it.** Draft questions aimed at that gap with the template below. Write it to `questionnaire-<slug>.md` in the current directory and report the path. Done when every item from step 2 has a question.
 
 ## Template
 

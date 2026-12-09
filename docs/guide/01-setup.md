@@ -59,7 +59,7 @@ Pick something real but small, and describe it the way you'd describe it to a co
 add a --json flag to this command. text output stays byte-identical. verify both.
 ```
 
-Watch the todo list. Its first items are the matched manual's steps copied in, the build-feature manual for this prompt. After the read-only steps, the agent stops and shows an approval table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Approve it, and the agent opens the build approval gate with `/code-buddy:build` and implements. To skip the stop, say "never-block" or "묻지 말고 진행" in the prompt. Irreversible steps, such as a deploy, still wait for you.
+Watch the todo list. Its first items are the matched manual's steps copied in, the build-feature manual for this prompt. After the read-only steps, the agent stops and shows an approval table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Approve it, and the agent opens the build approval gate with `/code-buddy:break-ground` and implements. To skip the stop, say "autopilot" or "묻지 말고 진행" in the prompt. Irreversible steps, such as a deploy, still wait for you.
 
 From here you can type normal follow-ups. The rules apply on every turn, so you don't need to restart anything.
 

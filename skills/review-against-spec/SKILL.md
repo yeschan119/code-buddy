@@ -1,6 +1,6 @@
 ---
 name: review-against-spec
-description: "Check a diff against the spec it was built from: requirements missing or partial, behavior nobody asked for, and requirements implemented wrong, each quoting the spec line. Use for /review-against-spec, usually after building from a /to-spec spec."
+description: "Check a diff against the spec it was built from: requirements missing or partial, behavior nobody asked for, and requirements implemented wrong, each quoting the spec line. Use for /review-against-spec, usually after building from a /write-spec spec."
 disable-model-invocation: true
 argument-hint: "[fixed point: commit, branch, tag] [spec path]"
 ---

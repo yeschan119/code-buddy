@@ -94,7 +94,7 @@ def main():
     emit_decision("deny", "[code-buddy] Code edit blocked before approval: " + ", ".join(blocked[:MAX_LISTED_PATHS]) + ". "
                   "First follow the work gate in rules/RULES.md (match a manual → investigate → design → approval table) and get user approval. "
                   "The gate opens right after that approval (Claude runs build on, the user confirms the command), with "
-                  "/code-buddy:build on [minutes], or for one session when the user runs /code-buddy:never-block or ends the prompt with 묻지 말고 진행.")
+                  "/code-buddy:break-ground on [minutes], or for one session when the user runs /code-buddy:autopilot or ends the prompt with 묻지 말고 진행.")
 
 
 if __name__ == "__main__":

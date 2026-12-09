@@ -32,14 +32,14 @@ The core principles decide how much to build and when to rethink the design:
 
 - [smallest-change](../../skills/principle-smallest-change/SKILL.md) prefers deletion and the smallest change that solves the problem.
 - [types-before-logic](../../skills/principle-types-before-logic/SKILL.md) chooses the core data structures before writing logic, then makes illegal states unrepresentable.
-- [redesign-as-foundational](../../skills/principle-redesign-as-foundational/SKILL.md) integrates a new requirement as if it had been there from day one.
+- [integrate-not-bolt-on](../../skills/principle-integrate-not-bolt-on/SKILL.md) integrates a new requirement as if it had been there from day one.
 - [test-the-premise](../../skills/principle-test-the-premise/SKILL.md) writes down the premise that two or more failed fixes shared and tests it directly before the next fix.
 - [delete-before-adding](../../skills/principle-delete-before-adding/SKILL.md) removes dead weight before building on top of it.
 - [reduce-reader-load](../../skills/principle-reduce-reader-load/SKILL.md) collapses layers and hidden state a reader must hold in their head.
 - [converge-to-target](../../skills/principle-converge-to-target/SKILL.md) converges rewrites on the target design instead of preserving throwaway compatibility states.
 - [user-delight-first](../../skills/principle-user-delight-first/SKILL.md) chooses the user's result over implementation convenience.
 - [prototype-alternatives](../../skills/principle-prototype-alternatives/SKILL.md) builds two or three competing prototypes when there's no precedent.
-- [build-tool-not-hand](../../skills/principle-build-tool-not-hand/SKILL.md) builds the script that does or proves the work, so a reviewer can rerun it. When an agent keeps doing the same thing by hand, have it write the tool or skill it wishes it had. If a script can do a step the same way every time, use the script, and save agents for the judgment calls.
+- [automate-over-manual](../../skills/principle-automate-over-manual/SKILL.md) builds the script that does or proves the work, so a reviewer can rerun it. When an agent keeps doing the same thing by hand, have it write the tool or skill it wishes it had. If a script can do a step the same way every time, use the script, and save agents for the judgment calls.
 
 The architecture principles decide where state, validation, and compatibility live:
 
@@ -60,11 +60,11 @@ The verification principles define what counts as proof:
 The delegation principles keep parallel work sane:
 
 - [offload-bulk-context](../../skills/principle-offload-bulk-context/SKILL.md) routes bulk reading to subagents and keeps findings in the main chat.
-- [proceed-on-reversible](../../skills/principle-proceed-on-reversible/SKILL.md) proceeds on reversible work and presents the result. It applies only when you opt in with `/code-buddy:never-block`.
+- [proceed-on-reversible](../../skills/principle-proceed-on-reversible/SKILL.md) proceeds on reversible work and presents the result. It applies only when you opt in with `/code-buddy:autopilot`.
 
 And one meta principle:
 
-- [enforce-lessons-in-code](../../skills/principle-enforce-lessons-in-code/SKILL.md) turns advice you've repeated twice into a lint, check, or script. [`/prevent-repeat-mistakes`](../../skills/prevent-repeat-mistakes/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-prevent-repeat-mistakes).
+- [enforce-lessons-in-code](../../skills/principle-enforce-lessons-in-code/SKILL.md) turns advice you've repeated twice into a lint, check, or script. [`/build-guardrails`](../../skills/build-guardrails/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-build-guardrails).
 
 Don't memorize the list. Skim it now, then come back when you catch the agent doing something a name here would have prevented. That's how the vocabulary sticks.
 

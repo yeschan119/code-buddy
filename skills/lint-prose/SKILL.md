@@ -1,10 +1,10 @@
 ---
-name: remove-ai-tells
+name: lint-prose
 description: Cut AI tells from any writing.
 disable-model-invocation: true
 ---
 
-# remove-ai-tells
+# lint-prose
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.
 

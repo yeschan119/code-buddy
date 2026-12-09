@@ -56,8 +56,8 @@ The user just describes the task. [`RULES.md`](../../rules/RULES.md) is in conte
 A manual that changes code has an approval gate:
 
 - The agent runs the read-only steps (trace, investigate, design), then shows a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. It stops there.
-- After the user approves, the agent opens the build approval gate with `/code-buddy:build` and implements only the approved direction.
-- `/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행", is the approval for that task, commits and PR included. The agent still stops before irreversible work: force-push to a shared branch, deploys, data deletion, customer messages.
+- After the user approves, the agent opens the build approval gate with `/code-buddy:break-ground` and implements only the approved direction.
+- `/code-buddy:autopilot <task>`, or a prompt ending with "묻지 말고 진행", is the approval for that task, commits and PR included. The agent still stops before irreversible work: force-push to a shared branch, deploys, data deletion, customer messages.
 - Otherwise commit, push, PR, and merge each need explicit approval. Commit messages and PR descriptions are written in the user's language, in detail: changes, verification, and impact scope.
 
 Mid-chat, "new task" makes the agent match a fresh manual. Each manual's steps spawn `code-buddy:delegate-worker` subagents, and a fresh delegate-worker that didn't write the code runs the verification plan. To get the same style from a subagent of your own, spawn it with `subagent_type: "code-buddy:delegate-worker"`.
@@ -70,9 +70,9 @@ The default answer is to describe the task and let the matched manual run the ot
 |---|---|
 | Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
 | Be interviewed about open product or scope decisions before any design or code | [`/decision-tree-interview`](../decision-tree-interview/SKILL.md) |
-| Be interviewed like `/decision-tree-interview` and have the project's glossary and ADRs written as decisions settle | [`/build-adr`](../build-adr/SKILL.md) |
-| Turn what the conversation settled into a spec file, with no new questions | [`/to-spec`](../to-spec/SKILL.md) |
-| Send a decision they can't answer alone to someone else as a questionnaire | [`/to-questionnaire`](../to-questionnaire/SKILL.md) |
+| Be interviewed like `/decision-tree-interview` and have the project's glossary and ADRs written as decisions settle | [`/decision-tree-with-adr`](../decision-tree-with-adr/SKILL.md) |
+| Turn what the conversation settled into a spec file, with no new questions | [`/write-spec`](../write-spec/SKILL.md) |
+| Send a decision they can't answer alone to someone else as a questionnaire | [`/write-questionnaire`](../write-questionnaire/SKILL.md) |
 | Get outside facts from primary sources saved as a cited note in the repo | [`/research`](../research/SKILL.md) |
 | Know how code works now, or where new code should live | [`/show-code-walkthrough`](../show-code-walkthrough/SKILL.md) |
 | Know why code is shaped this way, or where a number came from | [`/show-design-rationale`](../show-design-rationale/SKILL.md) |
@@ -89,7 +89,7 @@ The default answer is to describe the task and let the matched manual run the ot
 | Check a diff against the spec it was built from: missing, not asked for, implemented wrong | [`/review-against-spec`](../review-against-spec/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/test-first`](../test-first/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/purge-comments`](../purge-comments/SKILL.md) |
-| Clean AI tells out of prose | [`/remove-ai-tells`](../remove-ai-tells/SKILL.md) |
+| Clean AI tells out of prose | [`/lint-prose`](../lint-prose/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`/write-technical-docs`](../write-technical-docs/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [`/build-app-verifier`](../build-app-verifier/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [`/sync-app-verifier`](../sync-app-verifier/SKILL.md) |
@@ -100,8 +100,8 @@ The default answer is to describe the task and let the matched manual run the ot
 | Keep a decision log during a run, and review it afterward | [`/log-decisions`](../log-decisions/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [`/assign-agent-models`](../assign-agent-models/SKILL.md) |
 | Turn their own working habits into a personal style skill | [`/capture-my-work`](../capture-my-work/SKILL.md) |
-| Record what a session taught in `.claude/lessons.md` and get proposed skill edits | [`/learn-from-session`](../learn-from-session/SKILL.md) |
-| Stop agents from repeating the same mistakes in this repo | [`/prevent-repeat-mistakes`](../prevent-repeat-mistakes/SKILL.md) |
+| Record what a session taught in `.claude/lessons.md` and get proposed skill edits | [`/record-lessons`](../record-lessons/SKILL.md) |
+| Stop agents from repeating the same mistakes in this repo | [`/build-guardrails`](../build-guardrails/SKILL.md) |
 | Find their way around code-buddy | `/guide-code-buddy` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
@@ -142,8 +142,8 @@ Principles are one-rule skills indexed in the Principles section of [`RULES.md`]
 | Symptom | Fix |
 |---|---|
 | The rules don't seem to apply | They load through a session-start hook. Start a new chat, and check that the plugin is installed and enabled. |
-| The agent stops at an approval table on every task | That's the work gate. Approve the table, or run `/code-buddy:never-block <task>` for a task that should run end to end. |
-| A hook blocked a code edit | The build approval gate is closed. Go back to the approval table. After approval, the agent opens it with `/code-buddy:build`. |
+| The agent stops at an approval table on every task | That's the work gate. Approve the table, or run `/code-buddy:autopilot <task>` for a task that should run end to end. |
+| A hook blocked a code edit | The build approval gate is closed. Go back to the approval table. After approval, the agent opens it with `/code-buddy:break-ground`. |
 | A question got treated as the next step of the last task | Say "new task", or say "don't change any code yet" for a read-only question. |
 | A new model choice had no effect | The rule from `/assign-agent-models` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
@@ -157,7 +157,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 ## Make code-buddy my own
 
 - [`/capture-my-work`](../capture-my-work/SKILL.md) drafts a personal style skill from the user's own history, to use alongside the code-buddy rules.
-- [`/learn-from-session`](../learn-from-session/SKILL.md) after a session records its lessons in `.claude/lessons.md` and proposes skill edits the user approves.
+- [`/record-lessons`](../record-lessons/SKILL.md) after a session records its lessons in `.claude/lessons.md` and proposes skill edits the user approves.
 - `write a skill for <workflow>` runs the write-skill manual. The eval-prompt-change manual tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 

@@ -31,17 +31,17 @@ The diagram shows the common routes. There are also manuals for pushing a metric
 
 ## The approval gate
 
-A manual that changes code stops after its read-only steps (trace, investigate, design) and shows you a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Nothing edits code, runs a migration, commits, or deploys before you approve. Approve the direction, and the agent opens the build approval gate with `/code-buddy:build` and implements exactly what you approved. Anything it suggests beyond that needs its own approval.
+A manual that changes code stops after its read-only steps (trace, investigate, design) and shows you a table: investigation summary, implementation direction, rationale, trade-off, impact scope, and verification plan. Nothing edits code, runs a migration, commits, or deploys before you approve. Approve the direction, and the agent opens the build approval gate with `/code-buddy:break-ground` and implements exactly what you approved. Anything it suggests beyond that needs its own approval.
 
 To skip the stop for one task, say so in the prompt:
 
 ```text
-/code-buddy:never-block add a --json flag, text output stays byte-identical, verify both.
+/code-buddy:autopilot add a --json flag, text output stays byte-identical, verify both.
 ```
 
-`/code-buddy:never-block <task>`, or a prompt ending with "묻지 말고 진행", counts as approval for that task, commits and PR included. The agent still stops before anything irreversible, such as a force-push to a shared branch, a deploy, or deleting data.
+`/code-buddy:autopilot <task>`, or a prompt ending with "묻지 말고 진행", counts as approval for that task, commits and PR included. The agent still stops before anything irreversible, such as a force-push to a shared branch, a deploy, or deleting data.
 
-Outside never-block, commit, push, opening a PR, and merging each need your explicit approval. "Go ahead" approves the implementation, not a commit.
+Outside autopilot, commit, push, opening a PR, and merging each need your explicit approval. "Go ahead" approves the implementation, not a commit.
 
 ## Say the goal, not the ceremony
 
