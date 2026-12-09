@@ -21,7 +21,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - Ask for approval with a one-page approval report (template below), written in the user's language like a report a manager signs off. Present it and stop.
 - Before approval, no code edits, migrations, commits, or deploys. Split mixed requests and get approval for each; your own suggestions are not in the approved scope. Only the exact direction approved is in scope.
 - Right after approval, open the build gate with the **break-ground** skill (`build on 240`; `build on run` for **marathon**) and lock it with `build off` when done. Being blocked by a hook is not a reason to open a gate. Only the user opens the danger and testfile gates.
-- Exception — autopilot: when the user starts the prompt with `/code-buddy:autopilot <task>` or ends it with 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요), that instruction is the approval for that task, commits and PR included. A mention anywhere else is not. The prompt hook then lets code edits, commit, push to a feature branch, and PR creation through for that session only; PR merge, pushing to the default branch, and any other push form still need explicit approval. Run the manual end to end per **principle-proceed-on-reversible**, and run `build off` when the task ends so the next task goes back through the work gate. Still stop for the Autonomy "always pause" list.
+- Exception — autopilot: when the user starts the prompt with `/code-buddy:autopilot <task>` or ends it with 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요), that instruction is the approval for that task, commits and PR included. A mention anywhere else is not. The prompt hook then lets code edits, commit, push to a feature branch, and PR creation through for that session only; PR merge, pushing to the default branch, and any other push form still need explicit approval. Run the manual end to end per **proceed-on-reversible**, and run `build off` when the task ends so the next task goes back through the work gate. Still stop for the Autonomy "always pause" list.
 
 ### Approval report
 ```markdown
@@ -48,7 +48,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 - No is an acceptable answer. Asked whether to do something or shown an approach, give your real judgment; decline or push back when true. Candor over agreement.
 
 ## Principles
-Read the leaf skill `skills/principle-<name>/SKILL.md` in full for any principle you apply.
+Read `principles/<name>.md` in full for any principle you apply.
 
 **Core**
 - **smallest-change**: refactoring, sizing a diff, tempted to add abstractions or layers. Bias to deletion and the smallest change that solves the problem.

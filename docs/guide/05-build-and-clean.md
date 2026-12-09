@@ -52,7 +52,7 @@ In context, that's enough. [`/test-first`](../../skills/test-first/SKILL.md) wri
 
 ## TypeScript rules
 
-The [types-before-logic](../../skills/principle-types-before-logic/SKILL.md) principle carries concrete TypeScript rules in [`references/typescript.md`](../../skills/principle-types-before-logic/references/typescript.md): discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. The agent reads them when it applies that principle to `.ts` or `.tsx` work.
+The [types-before-logic](../../principles/types-before-logic.md) principle carries concrete TypeScript rules in [`references/typescript.md`](../../principles/references/typescript.md): discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types. The agent reads them when it applies that principle to `.ts` or `.tsx` work.
 
 ## Clean before you commit
 

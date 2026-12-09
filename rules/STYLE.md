@@ -1,4 +1,4 @@
-# code-buddy code style (not injected into the session — read during design·review; structure rules live in the principle-* skills)
+# code-buddy code style (not injected into the session — read during design·review; structure rules live in principles/*.md)
 
 ## Names
 - Make the role obvious. Functions start with a verb (`createUser`), classes are nouns (`OrderRepository`), booleans use `is/has/can`.

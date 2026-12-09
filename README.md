@@ -31,7 +31,8 @@ flowchart TD
   subgraph Assets[Plugin contents]
     RU["rules/<br/>RULES · WORKER · STYLE"]
     MA[manuals/ 22]
-    SK["skills/ 40 + principles 23"]
+    SK[skills/ 40]
+    PR[principles/ 23]
     AG["agents/<br/>delegate-worker · comment-hunter"]
   end
 ```
@@ -89,7 +90,8 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `/code-buddy:test-commit-gate` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
 | | `/code-buddy:autopilot <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:break-ground off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
-| | 57 more | 34 engineering skills and 23 principles — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| | 34 more | Engineering skills — see [Manuals, skills and principles](#manuals-skills-and-principles) |
+| Principles | `principles/*.md` | 23 decision rules. `RULES.md` lists when each applies, and Claude reads the file at that moment. Not skills: no slash command, no auto-invocation — see [Principles](#manuals-skills-and-principles) |
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on autopilot autonomy for `/code-buddy:autopilot <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
@@ -203,29 +205,29 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 
 | principle | group | rule |
 |---|---|---|
-| [smallest-change](./skills/principle-smallest-change/SKILL.md) | core | Bias toward deletion and the smallest change that solves the problem. |
-| [types-before-logic](./skills/principle-types-before-logic/SKILL.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right, then make illegal states unrepresentable: brand primitives, parse at boundaries, exhaust variants. TypeScript rules in its `references/typescript.md`. |
-| [integrate-not-bolt-on](./skills/principle-integrate-not-bolt-on/SKILL.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
-| [test-the-premise](./skills/principle-test-the-premise/SKILL.md) | core | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. |
-| [delete-before-adding](./skills/principle-delete-before-adding/SKILL.md) | core | Remove dead weight, redundant validators, and stub references first, then build on the simpler base. |
-| [reduce-reader-load](./skills/principle-reduce-reader-load/SKILL.md) | core | Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
-| [converge-to-target](./skills/principle-converge-to-target/SKILL.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
-| [user-delight-first](./skills/principle-user-delight-first/SKILL.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
-| [prototype-alternatives](./skills/principle-prototype-alternatives/SKILL.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
-| [automate-over-manual](./skills/principle-automate-over-manual/SKILL.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
-| [encode-domain-structure](./skills/principle-encode-domain-structure/SKILL.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
-| [guard-at-boundaries](./skills/principle-guard-at-boundaries/SKILL.md) | architecture | Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
-| [idempotent-operations](./skills/principle-idempotent-operations/SKILL.md) | architecture | Converge to the same end state regardless of partial prior runs. |
-| [migrate-then-delete-legacy](./skills/principle-migrate-then-delete-legacy/SKILL.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
-| [split-shared-state](./skills/principle-split-shared-state/SKILL.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
-| [prove-on-real-artifact](./skills/principle-prove-on-real-artifact/SKILL.md) | verification | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'. |
-| [fix-root-cause](./skills/principle-fix-root-cause/SKILL.md) | verification | Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate. |
-| [verify-in-small-units](./skills/principle-verify-in-small-units/SKILL.md) | verification | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer. |
-| [test-observable-behavior](./skills/principle-test-observable-behavior/SKILL.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
-| [explain-measurements](./skills/principle-explain-measurements/SKILL.md) | verification | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. |
-| [offload-bulk-context](./skills/principle-offload-bulk-context/SKILL.md) | delegation | Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
-| [proceed-on-reversible](./skills/principle-proceed-on-reversible/SKILL.md) | delegation | Proceed, present the result, let the human course-correct after the fact; reserve confirmation for irreversible actions. |
-| [enforce-lessons-in-code](./skills/principle-enforce-lessons-in-code/SKILL.md) | meta | Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
+| [smallest-change](./principles/smallest-change.md) | core | Bias toward deletion and the smallest change that solves the problem. |
+| [types-before-logic](./principles/types-before-logic.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right, then make illegal states unrepresentable: brand primitives, parse at boundaries, exhaust variants. TypeScript rules in its `references/typescript.md`. |
+| [integrate-not-bolt-on](./principles/integrate-not-bolt-on.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
+| [test-the-premise](./principles/test-the-premise.md) | core | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it. |
+| [delete-before-adding](./principles/delete-before-adding.md) | core | Remove dead weight, redundant validators, and stub references first, then build on the simpler base. |
+| [reduce-reader-load](./principles/reduce-reader-load.md) | core | Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope. |
+| [converge-to-target](./principles/converge-to-target.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
+| [user-delight-first](./principles/user-delight-first.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
+| [prototype-alternatives](./principles/prototype-alternatives.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
+| [automate-over-manual](./principles/automate-over-manual.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
+| [encode-domain-structure](./principles/encode-domain-structure.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
+| [guard-at-boundaries](./principles/guard-at-boundaries.md) | architecture | Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions. |
+| [idempotent-operations](./principles/idempotent-operations.md) | architecture | Converge to the same end state regardless of partial prior runs. |
+| [migrate-then-delete-legacy](./principles/migrate-then-delete-legacy.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
+| [split-shared-state](./principles/split-shared-state.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
+| [prove-on-real-artifact](./principles/prove-on-real-artifact.md) | verification | Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'. |
+| [fix-root-cause](./principles/fix-root-cause.md) | verification | Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate. |
+| [verify-in-small-units](./principles/verify-in-small-units.md) | verification | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer. |
+| [test-observable-behavior](./principles/test-observable-behavior.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
+| [explain-measurements](./principles/explain-measurements.md) | verification | Apply before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think. |
+| [offload-bulk-context](./principles/offload-bulk-context.md) | delegation | Route bulk to subagents; keep summaries in the main thread, not raw payloads. |
+| [proceed-on-reversible](./principles/proceed-on-reversible.md) | delegation | Proceed, present the result, let the human course-correct after the fact; reserve confirmation for irreversible actions. |
+| [enforce-lessons-in-code](./principles/enforce-lessons-in-code.md) | meta | Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. |
 
 </details>
 
