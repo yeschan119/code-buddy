@@ -1,6 +1,7 @@
 ---
 name: research
 description: "Investigate a question against primary sources (official docs, source code, specs, first-party APIs) in a background worker, and save the cited findings as a Markdown file in the repo. Use for /research, or when a design decision waits on outside facts."
+argument-hint: "[question] (if omitted, the work in progress in this session)"
 ---
 
 # research

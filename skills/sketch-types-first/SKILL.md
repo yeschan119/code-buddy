@@ -2,6 +2,7 @@
 name: sketch-types-first
 description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /sketch-types-first, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
 disable-model-invocation: true
+argument-hint: "[change] (if omitted, the work in progress in this session)"
 ---
 
 # sketch-types-first

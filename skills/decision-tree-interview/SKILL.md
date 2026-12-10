@@ -1,6 +1,7 @@
 ---
 name: decision-tree-interview
 description: "Interview the user round by round about a plan, decision, or idea until every decision it hangs on is settled: to stress-test their thinking, or before any design or code. Use for /decision-tree-interview, 'grill me', 'grill this', any 'grill' phrase, '인터뷰', '요구사항 정리', or when a request leaves product or scope decisions open."
+argument-hint: "[plan or idea] (if omitted, the work in progress in this session)"
 ---
 
 # decision-tree-interview

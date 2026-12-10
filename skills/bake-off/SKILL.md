@@ -2,6 +2,7 @@
 name: bake-off
 description: "Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /bake-off, 'arena this', 'throw it in the arena', or when one attempt at a non-trivial artifact would lock in the wrong shape."
 disable-model-invocation: true
+argument-hint: "[task] (if omitted, the work in progress in this session)"
 ---
 
 # bake-off

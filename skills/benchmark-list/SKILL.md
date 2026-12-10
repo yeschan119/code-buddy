@@ -2,6 +2,7 @@
 name: benchmark-list
 description: "Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured."
 disable-model-invocation: true
+argument-hint: "[measurement] (if omitted, the work in progress in this session)"
 ---
 
 # benchmark-list
