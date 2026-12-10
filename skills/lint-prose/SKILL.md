@@ -2,6 +2,7 @@
 name: lint-prose
 description: Cut AI tells from any writing.
 disable-model-invocation: true
+argument-hint: "[text or file] (if omitted, the work in progress in this session)"
 ---
 
 # lint-prose

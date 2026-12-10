@@ -2,6 +2,7 @@
 name: fan-out-workers
 description: "Fan out N parallel workers, drain them, and return one report. Use for /fan-out-workers, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 disable-model-invocation: true
+argument-hint: "[task] (if omitted, the work in progress in this session)"
 ---
 
 # fan-out-workers

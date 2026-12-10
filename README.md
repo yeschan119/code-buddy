@@ -84,11 +84,11 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `rules/WORKER.md` | Rules every subagent reads first (no questions, no commit/PR without the operator's approval) |
 | | `rules/STYLE.md` | Naming, exception and logging standards. Not injected; read when designing or reviewing |
 | Manuals | `manuals/*.md` | 22 step lists matched to the request (debug-with-proof, build-feature, …) — see [Manuals](#manuals-skills-and-principles) |
-| Skills | `/code-buddy:break-ground` | Opens/locks the build approval gate: `on [minutes|run]` · `off` · `status` |
+| Skills | `/code-buddy:break-ground` | Opens/locks the build approval gate: `on [minutes|run]` · `off` · `status`; with no argument, opens it and continues the session's work |
 | | `/code-buddy:record-lessons` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
-| | `/code-buddy:open-gate` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status` (user only) |
-| | `/code-buddy:test-commit-gate` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status` (user only) |
-| | `/code-buddy:autopilot <task>` | Runs one task end to end without approvals for this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:break-ground off` ends it (user only) |
+| | `/code-buddy:open-gate` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status`; with no argument, opens it and continues the session's work (user only) |
+| | `/code-buddy:test-commit-gate` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status`; with no argument, opens it and continues the session's work (user only) |
+| | `/code-buddy:autopilot [task]` | Runs one task end to end without approvals for this session; with no task, runs the work in progress in this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:break-ground off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
 | | 34 more | Engineering skills — see [Manuals, skills and principles](#manuals-skills-and-principles) |
 | Principles | `principles/*.md` | 23 decision rules. `RULES.md` lists when each applies, and Claude reads the file at that moment. Not skills: no slash command, no auto-invocation — see [Principles](#manuals-skills-and-principles) |

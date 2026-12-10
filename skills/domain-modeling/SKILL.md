@@ -1,6 +1,7 @@
 ---
 name: domain-modeling
 description: "Build and sharpen the project's own domain model while designing: challenge terms, probe edge cases with scenarios, and write GLOSSARY.md entries and ADRs the moment they settle. Use for /domain-modeling, when project terminology is fuzzy or contested, or when writing or editing GLOSSARY.md or an ADR."
+argument-hint: "[area or term] (if omitted, the work in progress in this session)"
 ---
 
 # domain-modeling
