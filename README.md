@@ -10,36 +10,21 @@ Install it once and every repo gets the same development rules and safety rails.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  S([Session start]) --> H0["SessionStart · session_start.py<br/>injects RULES.md + lessons.md"]
-  U([User prompt]) --> H1["UserPromptSubmit · prompt_reminder.py<br/>reminds Claude to pick a manual"]
-  H0 --> C[Claude main thread]
-  H1 --> C
-  C --> M[Match one of 22 manuals]
-  M --> R["Read-only steps<br/>trace · investigate · design"]
-  R --> A[One-page approval report]
-  A -->|user approves| G["build<br/>build gate open"]
-  G --> W["delegate-worker<br/>code · verification"]
-  W --> D[Completion report]
-  D -->|user approves| P["commit · push · PR<br/>open-pr manual"]
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg">
+    <img src="docs/images/overview-light.svg" width="100%" alt="code-buddy architecture: session hooks inject RULES.md and lessons, the main thread matches a manual and spawns delegate-workers, PreToolUse guards check every edit and command against gate state, then changes reach the repo and GitHub">
+  </picture>
+</p>
 
-  subgraph Guards[PreToolUse hooks]
-    DG["build_gate.py<br/>blocks code edits until approval"]
-    BG["bash_guard.py<br/>blocks irreversible commands<br/>confirms git · rm · sudo"]
-  end
-  W -.checked by.-> DG
-  P -.checked by.-> BG
-  BG -.unlock.-> UR["/open-gate · /test-commit-gate<br/>gate commands, user only"]
+Every task follows the same five steps:
 
-  subgraph Assets[Plugin contents]
-    RU["rules/<br/>RULES · WORKER · STYLE"]
-    MA[manuals/ 22]
-    SK[skills/ 41]
-    PR[principles/ 23]
-    AG["agents/<br/>delegate-worker · comment-hunter"]
-  end
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+    <img src="docs/images/flow-light.svg" width="100%" alt="code-buddy flow: request, manual, approval gate, build, pull request">
+  </picture>
+</p>
 
 ## Install
 
@@ -109,6 +94,13 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 **Completion report** — when a task that changed code or config ends, Claude reports with a fixed table (manual · changed files · verification · impact scope · remaining risks). If verification did not run, the report is titled "Unverified". Commit, push and PR are asked for separately, after the table.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/guards-dark.svg">
+    <img src="docs/images/guards-light.svg" width="100%" alt="code-buddy guards: every command passes bash_guard and build_gate and either runs, asks you, or is blocked">
+  </picture>
+</p>
+
 **Block vs. confirm**
 
 | Level | Command | How to allow |
@@ -127,6 +119,13 @@ Decisions are based on where a command **appears**. Text like `rm -rf` inside a 
 **Lessons** accumulate in the project's `.claude/lessons.md`, and the latest 200 lines are injected each session. Commit this file to share it with your team.
 
 ## Manuals, skills and principles
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.svg">
+    <img src="docs/images/library-light.svg" width="100%" alt="code-buddy library: RULES.md routes to a manual, the manual calls skills, skills cite principles; example debug-with-proof calls test-first and review">
+  </picture>
+</p>
 
 The manuals, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `check-tla-model` and `manuals/scripts/watch-pr`.
 
