@@ -71,6 +71,7 @@ The default answer is to describe the task and let the matched manual run the ot
 | Do any non-trivial task with rigor | No command. Describe the task, and [`RULES.md`](../../rules/RULES.md) matches a manual |
 | Be interviewed about open product or scope decisions before any design or code | [`/decision-tree-interview`](../decision-tree-interview/SKILL.md) |
 | Be interviewed like `/decision-tree-interview` and have the project's glossary and ADRs written as decisions settle | [`/decision-tree-with-adr`](../decision-tree-with-adr/SKILL.md) |
+| Talk a loose idea into an approved design, with approaches, playback, and optional browser mockups | [`/brainstorming`](../brainstorming/SKILL.md) |
 | Turn what the conversation settled into a spec file, with no new questions | [`/write-spec`](../write-spec/SKILL.md) |
 | Send a decision they can't answer alone to someone else as a questionnaire | [`/write-questionnaire`](../write-questionnaire/SKILL.md) |
 | Get outside facts from primary sources saved as a cited note in the repo | [`/research`](../research/SKILL.md) |

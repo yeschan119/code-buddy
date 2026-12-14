@@ -2,6 +2,10 @@
 
 > A Claude Code plugin: always-on rules, 22 work manuals, a build approval gate, a risky-command guard, approval-first git, and lesson memory
 
+I'm not a genius, and I don't have an impressive résumé. What I'm good at is trying new tools firsthand and steadily applying them to my own projects. code-buddy collects only the features I actually needed from useful plugins I've used, plus my own development habits and rules. It is built from pstack's manuals and skills, Matt Pocock's interview skill, superpowers' brainstorming skill, and harness engineering ideas from oh-my-claudecode, among others.
+
+**Fork it. Improve it. Make it yours.** Advice is always welcome.
+
 Install it once and every repo gets the same development rules and safety rails. Unlike feature-heavy orchestration plugins, it keeps only what you actually use every day — **DRY · KISS · YAGNI**.
 
 ## Architecture
@@ -31,7 +35,7 @@ flowchart TD
   subgraph Assets[Plugin contents]
     RU["rules/<br/>RULES · WORKER · STYLE"]
     MA[manuals/ 22]
-    SK[skills/ 40]
+    SK[skills/ 41]
     PR[principles/ 23]
     AG["agents/<br/>delegate-worker · comment-hunter"]
   end
@@ -166,6 +170,7 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | [`/code-buddy:guide-code-buddy`](./skills/guide-code-buddy/SKILL.md) | you're new to code-buddy, or unsure which skill, manual, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/guide-code-buddy`. |
 | [`/code-buddy:decision-tree-interview`](./skills/decision-tree-interview/SKILL.md) | the request leaves product or scope decisions open and you want to be interviewed before any design or code. asks round by round with a recommended option per question, looks up facts itself instead of asking you, and stops when every decision is settled and you confirm. the matched manual also runs it on its own when requirements are unclear. |
 | [`/code-buddy:decision-tree-with-adr`](./skills/decision-tree-with-adr/SKILL.md) | you want what `/decision-tree-interview` does, plus the project's `GLOSSARY.md` and ADRs written as terms and decisions settle, via [`domain-modeling`](./skills/domain-modeling/SKILL.md). runs only when you type `/decision-tree-with-adr`. |
+| [`/code-buddy:brainstorming`](./skills/brainstorming/SKILL.md) | you have a loose idea, not a request with known decision points, and want to talk it into a design: open questions first, then two or three approaches with trade-offs, playback as you go, and an approved design doc in `docs/specs/`. can open a local browser tab for mockups. runs only when you type `/brainstorming`. |
 | [`/code-buddy:write-spec`](./skills/write-spec/SKILL.md) | the interview is done and you want it as a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. no new questions. runs only when you type `/write-spec`. |
 | [`/code-buddy:write-questionnaire`](./skills/write-questionnaire/SKILL.md) | a decision needs someone else's knowledge. asks you only who it goes to and what you need back, then writes a markdown questionnaire for them. runs only when you type `/write-questionnaire`. |
 | [`/code-buddy:research`](./skills/research/SKILL.md) | a decision waits on outside facts. a background worker reads primary sources and saves cited findings as a markdown file in the repo. |
