@@ -2,6 +2,10 @@
 
 > A Claude Code plugin: always-on rules, 22 work manuals, a build approval gate, a risky-command guard, approval-first git, and lesson memory
 
+I'm not a genius, and I don't have a flashy résumé. What I do well is trying new tools firsthand and steadily applying them to my own projects. code-buddy came out of that: I used many useful plugins myself, kept only the features I actually needed, and assembled them into one plugin, with my own development habits and rules on top. It is built from [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s manuals, skills and principles, the interview skills from [Matt Pocock's skills](https://github.com/mattpocock/skills), and the brainstorming skill from [superpowers](https://github.com/obra/superpowers), with harness engineering ideas drawn from [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode).
+
+**Fork it. Improve it. Make it yours.** Advice is always welcome: open an [issue](https://github.com/yeschan119/code-buddy/issues) or a pull request.
+
 Install it once and every repo gets the same development rules and safety rails. Unlike feature-heavy orchestration plugins, it keeps only what you actually use every day — **DRY · KISS · YAGNI**.
 
 ## Architecture
@@ -31,7 +35,7 @@ flowchart TD
   subgraph Assets[Plugin contents]
     RU["rules/<br/>RULES · WORKER · STYLE"]
     MA[manuals/ 22]
-    SK[skills/ 40]
+    SK[skills/ 41]
     PR[principles/ 23]
     AG["agents/<br/>delegate-worker · comment-hunter"]
   end
@@ -126,6 +130,8 @@ Decisions are based on where a command **appears**. Text like `rm -rf` inside a 
 
 The manuals, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `check-tla-model` and `manuals/scripts/watch-pr`.
 
+`decision-tree-interview`, `decision-tree-with-adr`, `domain-modeling`, `write-spec`, `write-questionnaire` and `research` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, Matt Pocock). `brainstorming` is adapted from [superpowers](https://github.com/obra/superpowers) (MIT, Jesse Vincent) with its visual companion scripts unchanged; it runs only when you type it, so it does not compete with `decision-tree-interview`.
+
 There is no mode to start: describe the task and Claude matches a manual. Model roles: `/code-buddy:assign-agent-models` (writes `~/.claude/rules/code-buddy-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
 
 <details>
@@ -166,6 +172,7 @@ There is no mode to start: describe the task and Claude matches a manual. Model 
 | [`/code-buddy:guide-code-buddy`](./skills/guide-code-buddy/SKILL.md) | you're new to code-buddy, or unsure which skill, manual, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `/guide-code-buddy`. |
 | [`/code-buddy:decision-tree-interview`](./skills/decision-tree-interview/SKILL.md) | the request leaves product or scope decisions open and you want to be interviewed before any design or code. asks round by round with a recommended option per question, looks up facts itself instead of asking you, and stops when every decision is settled and you confirm. the matched manual also runs it on its own when requirements are unclear. |
 | [`/code-buddy:decision-tree-with-adr`](./skills/decision-tree-with-adr/SKILL.md) | you want what `/decision-tree-interview` does, plus the project's `GLOSSARY.md` and ADRs written as terms and decisions settle, via [`domain-modeling`](./skills/domain-modeling/SKILL.md). runs only when you type `/decision-tree-with-adr`. |
+| [`/code-buddy:brainstorming`](./skills/brainstorming/SKILL.md) | you have a loose idea, not a request with known decision points, and want to talk it into a design: open questions first, then two or three approaches with trade-offs, playback as you go, and an approved design doc in `docs/specs/`. can open a local browser tab for mockups. runs only when you type `/brainstorming`. |
 | [`/code-buddy:write-spec`](./skills/write-spec/SKILL.md) | the interview is done and you want it as a spec file: problem, solution, user stories, implementation and testing decisions, out of scope. no new questions. runs only when you type `/write-spec`. |
 | [`/code-buddy:write-questionnaire`](./skills/write-questionnaire/SKILL.md) | a decision needs someone else's knowledge. asks you only who it goes to and what you need back, then writes a markdown questionnaire for them. runs only when you type `/write-questionnaire`. |
 | [`/code-buddy:research`](./skills/research/SKILL.md) | a decision waits on outside facts. a background worker reads primary sources and saves cited findings as a markdown file in the repo. |
