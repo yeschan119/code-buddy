@@ -131,7 +131,7 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 open the pr. small ordered commits, evidence in the description.
 ```
 
-The [open-pr manual](../../manuals/open-pr.md) works from a branch, or a worktree when other work is in flight, and rebases the work into small landable commits. Commit, push, opening the PR, and merging each need your explicit approval. Before committing it shows you the commit list and each message. Before pushing it asks again with the base branch and the commit list. Commit messages and the PR description are in your language, in detail: what changed, how it was verified, and the impact scope. Long evidence goes in a file or PR comment that the description links. Stacked follow-ups beat a growing branch.
+The [open-pr manual](../../manuals/open-pr.md) works from a branch, or a worktree when other work is in flight, and rebases the work into small landable commits. Commit, push, opening the PR, and merging each need your explicit approval. Before committing it shows you the commit list and each message. Before pushing it asks again with the base branch and the commit list. Asking for it directly ("commit & pr", "커밋하고 pr", open-pr, or drive-pr) is that approval: it commits, pushes the feature branch, and opens the PR without asking, then lists the commits and base in its report. Merging still waits for you. Commit messages and the PR description are in your language, in detail: what changed, how it was verified, and the impact scope. Long evidence goes in a file or PR comment that the description links. Stacked follow-ups beat a growing branch.
 
 ## Drive the PR to merge-ready with drive-pr
 

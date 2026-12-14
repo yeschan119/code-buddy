@@ -2,7 +2,7 @@
 import json
 import re
 
-from common import enable_autonomy, find_repository_root, read_payload, resolve_project_dir
+from common import enable_autonomy, find_repository_root, read_payload, resolve_project_dir, set_ship_approval
 
 # Seen by Claude only; the user is never asked anything.
 REMINDER = (
@@ -18,6 +18,16 @@ SLASH_COMMAND = re.compile(r"^/[\w.:-]+(\s|$)")
 # the /code-buddy:autopilot command, or 묻지 말고 진행 (진행해, 진행해 줘, 진행하세요) as the prompt's last words.
 AUTOPILOT_COMMAND = re.compile(r"^/(code-buddy:)?autopilot(\s|$)")
 AUTOPILOT_KO = re.compile(r"(?<![^\s,.!~;])묻지\s?말고\s?진행(?:해\s?(?:줘요|줘|주세요|라|요)?|하세요|하자|하라)?[\s.!~]*\Z")
+# Asking to ship is the approval to ship: commit & pr, 커밋하고 pr, drive-pr, open-pr.
+# PR may run straight into Korean (PR까지), so only a Latin letter, digit or hyphen ends the match early.
+SHIP_REQUEST = re.compile(r"(?:commit\s*(?:&|and|\+|,|/)?\s*|커밋\s*(?:하고|&|및|,|\+|/|후)?\s*|(?<![\w-])(?:drive|open)-)pr(?![A-Za-z0-9-])", re.I)
+# A ship phrase under a negation is a mention, not a request.
+SHIP_NEGATION = re.compile(r"하지\s?(?:마|말)|\b(?:don'?t|do not|never)\b|절대", re.I)
+SHIP_NOTE = (
+    " [code-buddy] This prompt is a ship request: it approves commit, push to a feature branch and PR creation for this "
+    "request. Do not ask before committing, pushing or opening the PR; list the commits and base in the final report. "
+    "PR merge, pushing to the default branch and force push still need explicit approval."
+)
 AUTONOMY_NOTE = (
     " [code-buddy] Autopilot autonomy is on for this session: code edits pass the build approval gate and commit, push "
     "and PR creation go through without a prompt, while PR merge, pushing to the default branch, irreversible "
@@ -27,6 +37,16 @@ AUTONOMY_NOTE = (
 
 def wants_autopilot(prompt):
     return bool(AUTOPILOT_COMMAND.match(prompt) or AUTOPILOT_KO.search(prompt))
+
+
+def record_ship_approval(payload, approved):
+    """Set or clear this session's ship approval; False when the payload has no session or the cwd is outside a git repo."""
+    session_id = (payload.get("session_id") or "").strip()
+    project_dir = resolve_project_dir(payload)
+    if not session_id or not find_repository_root(project_dir):
+        return False
+    set_ship_approval(project_dir, session_id, approved)
+    return True
 
 
 def turn_on_autonomy(payload):
@@ -51,6 +71,9 @@ def main():
         return
     is_slash_command = bool(SLASH_COMMAND.match(prompt))
     context = "" if is_slash_command else REMINDER
+    wants_ship = bool(SHIP_REQUEST.search(prompt)) and not SHIP_NEGATION.search(prompt)
+    if record_ship_approval(payload, wants_ship) and wants_ship:
+        context += SHIP_NOTE
     if wants_autopilot(prompt) and turn_on_autonomy(payload):
         context += AUTONOMY_NOTE
     if not context:

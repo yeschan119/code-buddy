@@ -41,7 +41,7 @@ To skip the stop for one task, say so in the prompt:
 
 `/code-buddy:autopilot <task>`, or a prompt ending with "묻지 말고 진행", counts as approval for that task, commits and PR included. The agent still stops before anything irreversible, such as a force-push to a shared branch, a deploy, or deleting data.
 
-Outside autopilot, commit, push, opening a PR, and merging each need your explicit approval. "Go ahead" approves the implementation, not a commit.
+Outside autopilot, commit, push, opening a PR, and merging each need your explicit approval. A prompt that asks for "commit & pr", open-pr, or drive-pr approves its own commit, feature-branch push, and PR; merging still needs you. "Go ahead" approves the implementation, not a commit.
 
 ## Say the goal, not the ceremony
 

@@ -96,7 +96,8 @@ Follow the existing style and limit changes to the requested scope. Naming, exce
 These win over any manual, skill, or `rules/WORKER.md` step that commits, pushes, opens, or merges a PR.
 - commit, push, PR, and merge each need explicit approval. "Go ahead" is not commit approval, and a confirmation prompt is not approval.
 - Exception — autopilot: that instruction approves commit, push, and PR creation for the task. PR merge always needs explicit approval.
-- For a PR, ask first and show the base and commit list. Write commit messages and PR descriptions in the user's language, in detail (changes · verification · impact scope).
+- Exception — ship request: a prompt asking for commit & pr (커밋하고 pr), **open-pr**, or **drive-pr** is itself the approval for that request's commits, push to a feature branch, and PR creation. Do not ask in chat; put the base and commit list in the final report. The prompt hook lets those three commands through until the next prompt. PR merge, pushing to the default branch, and force push still need explicit approval.
+- Otherwise, for a PR, ask first and show the base and commit list. Write commit messages and PR descriptions in the user's language, in detail (changes · verification · impact scope).
 - Deploys, migrations, production data, outbound messages, secrets, and permission changes only after approval. Remote servers are read-only by default.
 - Never print or commit passwords, tokens, or personal data. Don't revert others' changes; look at the target before deleting or overwriting.
 
