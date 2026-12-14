@@ -2,9 +2,9 @@
 
 > A Claude Code plugin: always-on rules, 22 work manuals, a build approval gate, a risky-command guard, approval-first git, and lesson memory
 
-I'm not a genius, and I don't have a flashy résumé. What I do well is trying new tools firsthand and steadily applying them to my own projects. code-buddy came out of that: I used many useful plugins myself, kept only the features I actually needed, and assembled them into one plugin, with my own development habits and rules on top. It is built from [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s manuals, skills and principles, the interview skills from [Matt Pocock's skills](https://github.com/mattpocock/skills), and the brainstorming skill from [superpowers](https://github.com/obra/superpowers), with harness engineering ideas drawn from [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode).
+I'm not a genius, and I don't have an impressive résumé. What I'm good at is trying new tools firsthand and steadily applying them to my own projects. code-buddy collects only the features I actually needed from useful plugins I've used, plus my own development habits and rules. It is built from pstack's manuals and skills, Matt Pocock's interview skill, superpowers' brainstorming skill, and harness engineering ideas from oh-my-claudecode, among others.
 
-**Fork it. Improve it. Make it yours.** Advice is always welcome: open an [issue](https://github.com/yeschan119/code-buddy/issues) or a pull request.
+**Fork it. Improve it. Make it yours.** Advice is always welcome.
 
 Install it once and every repo gets the same development rules and safety rails. Unlike feature-heavy orchestration plugins, it keeps only what you actually use every day — **DRY · KISS · YAGNI**.
 
@@ -129,8 +129,6 @@ Decisions are based on where a command **appears**. Text like `rm -rf` inside a 
 ## Manuals, skills and principles
 
 The manuals, skills, principles and agents are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Lauren Tan) and merged into code-buddy as one harness: its entry skill became the always-on `rules/RULES.md`, overlapping code-buddy pieces were replaced by its versions, git follows code-buddy's approval rules, and every skill was renamed to say what it does. Not included: the Cursor-only `automations/benny` pack and the bundled test suites of `check-tla-model` and `manuals/scripts/watch-pr`.
-
-`decision-tree-interview`, `decision-tree-with-adr`, `domain-modeling`, `write-spec`, `write-questionnaire` and `research` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, Matt Pocock). `brainstorming` is adapted from [superpowers](https://github.com/obra/superpowers) (MIT, Jesse Vincent) with its visual companion scripts unchanged; it runs only when you type it, so it does not compete with `decision-tree-interview`.
 
 There is no mode to start: describe the task and Claude matches a manual. Model roles: `/code-buddy:assign-agent-models` (writes `~/.claude/rules/code-buddy-models.md`). Cursor names are mapped by [`docs/harness/claude-code.md`](./docs/harness/claude-code.md); guide: [`docs/guide/`](./docs/guide/README.md).
 
