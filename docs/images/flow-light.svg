@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="code-buddy flow: request, manual, approval gate, build, pull request">
+<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .title { font-size: 20px; font-weight: 650; fill: #1f2328; }
+  .title-s { font-size: 16px; font-weight: 650; fill: #1f2328; }
+  .sub { font-size: 13.5px; fill: #59636e; }
+  .num { font-size: 40px; font-weight: 700; fill: #4a5f9e; }
+  .cap { font-size: 15px; fill: #59636e; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #1f2328; }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; fill: #59636e; }
+  .face { stroke: #7d93d4; stroke-width: 1.2; stroke-linejoin: round; }
+  .flow { stroke: #a8b8e6; stroke-width: 3; fill: none; stroke-dasharray: 2 10; stroke-linecap: round; }
+  .beam { stroke: #5b84ff; stroke-width: 2.5; fill: none; stroke-dasharray: 3 7; stroke-linecap: round; opacity: .8; }
+  .top { }
+  .lit-num { }
+  .shackle { transform-box: fill-box; transform-origin: 100% 100%; }
+  .lock-body { fill: #d1242f; }
+  .gate-label { font-size: 13px; font-weight: 600; fill: #d1242f; }
+</style>
+<ellipse cx="140" cy="249" rx="65" ry="13" fill="#1f3a8a" opacity="0.16" filter="url(#blur)"/>
+<polygon class="face" points="78.0,164.0 140.0,200.0 140.0,244.0 78.0,208.0" fill="#d3ddf7"/>
+<polygon class="face" points="140.0,200.0 202.0,164.0 202.0,208.0 140.0,244.0" fill="#bccbf1"/>
+<polygon class="face" points="140.0,128.0 202.0,164.0 140.0,200.0 78.0,164.0" fill="#eef2fd"/>
+<g transform="matrix(1.550,-0.900,1.550,0.900,140,164)"><text class="num" x="0" y="14" text-anchor="middle">1</text></g>
+<text class="title" x="140.0" y="282.0" text-anchor="middle">Request</text>
+<text class="sub" x="140.0" y="303.0" text-anchor="middle">your prompt</text>
+<ellipse cx="370" cy="235" rx="65" ry="13" fill="#1f3a8a" opacity="0.16" filter="url(#blur)"/>
+<polygon class="face" points="308.0,150.0 370.0,186.0 370.0,230.0 308.0,194.0" fill="#d3ddf7"/>
+<polygon class="face" points="370.0,186.0 432.0,150.0 432.0,194.0 370.0,230.0" fill="#bccbf1"/>
+<polygon class="face" points="370.0,114.0 432.0,150.0 370.0,186.0 308.0,150.0" fill="#eef2fd"/>
+<g transform="matrix(1.550,-0.900,1.550,0.900,370,150)"><text class="num" x="0" y="14" text-anchor="middle">2</text></g>
+<text class="title" x="370.0" y="268.0" text-anchor="middle">Manual</text>
+<text class="sub" x="370.0" y="289.0" text-anchor="middle">match 1 of 22</text>
+<ellipse cx="600" cy="221" rx="65" ry="13" fill="#1f3a8a" opacity="0.16" filter="url(#blur)"/>
+<polygon class="face" points="538.0,136.0 600.0,172.0 600.0,216.0 538.0,180.0" fill="#d3ddf7"/>
+<polygon class="face" points="600.0,172.0 662.0,136.0 662.0,180.0 600.0,216.0" fill="#bccbf1"/>
+<polygon class="face" points="600.0,100.0 662.0,136.0 600.0,172.0 538.0,136.0" fill="#eef2fd"/>
+<g transform="matrix(1.550,-0.900,1.550,0.900,600,136)"><text class="num" x="0" y="14" text-anchor="middle">3</text></g>
+<text class="title" x="600.0" y="254.0" text-anchor="middle">Approval</text>
+<text class="sub" x="600.0" y="275.0" text-anchor="middle">one-page report</text>
+<ellipse cx="830" cy="207" rx="65" ry="13" fill="#1f3a8a" opacity="0.16" filter="url(#blur)"/>
+<polygon class="face" points="768.0,122.0 830.0,158.0 830.0,202.0 768.0,166.0" fill="#d3ddf7"/>
+<polygon class="face" points="830.0,158.0 892.0,122.0 892.0,166.0 830.0,202.0" fill="#bccbf1"/>
+<polygon class="face" points="830.0,86.0 892.0,122.0 830.0,158.0 768.0,122.0" fill="#eef2fd"/>
+<g transform="matrix(1.550,-0.900,1.550,0.900,830,122)"><text class="num" x="0" y="14" text-anchor="middle">4</text></g>
+<text class="title" x="830.0" y="240.0" text-anchor="middle">Build</text>
+<text class="sub" x="830.0" y="261.0" text-anchor="middle">delegate-worker · verify</text>
+<ellipse cx="1060" cy="193" rx="65" ry="13" fill="#1f3a8a" opacity="0.16" filter="url(#blur)"/>
+<polygon class="face" points="998.0,108.0 1060.0,144.0 1060.0,188.0 998.0,152.0" fill="#d3ddf7"/>
+<polygon class="face" points="1060.0,144.0 1122.0,108.0 1122.0,152.0 1060.0,188.0" fill="#bccbf1"/>
+<polygon class="face" points="1060.0,72.0 1122.0,108.0 1060.0,144.0 998.0,108.0" fill="#eef2fd"/>
+<g transform="matrix(1.550,-0.900,1.550,0.900,1060,108)"><text class="num" x="0" y="14" text-anchor="middle">5</text></g>
+<text class="title" x="1060.0" y="226.0" text-anchor="middle">PR</text>
+<text class="sub" x="1060.0" y="247.0" text-anchor="middle">commit · push · PR</text>
+<path class="flow" d="M208.0,186.0 L302.0,172.0"/>
+<path class="flow" d="M438.0,172.0 L532.0,158.0"/>
+<path class="flow" d="M668.0,158.0 L762.0,144.0"/>
+<path class="flow" d="M898.0,144.0 L992.0,130.0"/>
+<g transform="translate(704.0,111.0)"><path class="shackle" d="M4,12 V7 a7,7 0 0 1 14,0 V12" fill="none" stroke="#59636e" stroke-width="3" stroke-linecap="round"/><rect class="lock-body" x="0" y="11" width="22" height="17" rx="4"/><circle cx="11" cy="19.5" r="2.4" fill="#ffffff"/></g>
+<text class="gate-label" x="715.0" y="157.0" text-anchor="middle">you approve</text>
+<text class="cap" x="600.0" y="386" text-anchor="middle">Nothing edits code, commits, or ships before you approve.</text>
+</svg>
