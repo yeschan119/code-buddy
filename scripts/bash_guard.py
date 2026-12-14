@@ -5,7 +5,7 @@ import re
 import subprocess
 import tempfile
 
-from common import emit_decision, is_autonomous, is_gate_open, read_gate_expiry, read_payload, resolve_project_dir
+from common import emit_decision, is_autonomous, is_gate_open, is_ship_approved, read_gate_expiry, read_payload, resolve_project_dir
 from shell_parse import positional_args, split_segments
 
 DESTRUCTIVE_SQL = re.compile(r"\b(DROP\s+(TABLE|DATABASE|SCHEMA)\b|TRUNCATE\s+(TABLE\s+)?[A-Za-z_\"])", re.I)
@@ -53,6 +53,8 @@ GRAPHQL_MUTATION = re.compile(r"\bmutation\b")
 DEFAULT_BRANCHES = {"main", "master"}
 # The only push autonomy waives: `git push [-u] [remote] [branch | HEAD | HEAD:branch]` to a non-default branch.
 PUSH_SAFE_FLAGS = {"-u", "--set-upstream"}
+# The SHIP commands a ship request approves; gh pr close and gate opening still ask.
+SHIP_REQUEST_LABELS = {"git commit", "git push", "gh pr create"}
 GATE_OPEN_LABEL = "opening a code-buddy gate — the user must confirm this themselves"
 
 
@@ -383,7 +385,9 @@ def main():
             cwd = None
         classified.append(classify(segment, cwd))
     classified = [c for c in classified if c]
-    confirms = [label for tier, label in classified if not TIER_PASSES[tier](run_mode, autonomous)]
+    shipping = is_ship_approved(payload, project_dir)
+    confirms = [label for tier, label in classified
+                if not (TIER_PASSES[tier](run_mode, autonomous) or shipping and tier == SHIP and label in SHIP_REQUEST_LABELS)]
     if confirms:
         emit_decision("ask", f"[code-buddy] Outward-facing or hard-to-undo command: {', '.join(dict.fromkeys(confirms))}")
 

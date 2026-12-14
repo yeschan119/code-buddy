@@ -15,6 +15,8 @@ GATE_ROOT = Path.home() / ".claude" / "code-buddy" / "gates"
 RUN_MODE = "run"
 # Autopilot autonomy: one state file per session (autonomy-<session>.unlock), so sessions never share or overwrite it.
 AUTONOMY_GATE = "autonomy"
+# Ship approval: a commit & pr / drive-pr / open-pr prompt approves commit, push and PR creation until the next prompt.
+SHIP_GATE = "ship"
 UNSAFE_NAME_CHARS = re.compile(r"[^A-Za-z0-9_-]")
 
 
@@ -86,6 +88,25 @@ def is_autonomous(payload, project_dir):
     """True only for a session that turned autonomy on."""
     session_id = (payload.get("session_id") or "").strip()
     return bool(session_id) and gate_file(autonomy_gate_name(session_id), project_dir).exists()
+
+
+def ship_file(session_id, project_dir):
+    return gate_file(f"{SHIP_GATE}-{UNSAFE_NAME_CHARS.sub('_', session_id)}", project_dir)
+
+
+def set_ship_approval(project_dir, session_id, approved):
+    """Record or clear this session's ship approval. Each prompt sets it again, so it lasts one request."""
+    path = ship_file(session_id, project_dir)
+    if approved:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{session_id}\n")
+    else:
+        path.unlink(missing_ok=True)
+
+
+def is_ship_approved(payload, project_dir):
+    session_id = (payload.get("session_id") or "").strip()
+    return bool(session_id) and ship_file(session_id, project_dir).exists()
 
 
 def disable_autonomy(project_dir):
