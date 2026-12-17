@@ -3,7 +3,7 @@ import os
 import re
 
 from common import emit_decision, find_repository_root, is_autonomous, is_gate_open, read_payload, resolve_project_dir
-from shell_parse import positional_args, redirect_targets, split_segments
+from shell_parse import has_subshell, positional_args, redirect_targets, split_segments
 
 # Docs and harness files may be edited without a design. Only code is blocked.
 EXEMPT_PREFIXES = (".claude/", "docs/", ".git/")
@@ -48,13 +48,14 @@ def sed_in_place_files(tokens, args):
     if 0 <= index < len(tokens) - 1 and (tokens[index + 1] == "" or BSD_SUFFIX.match(tokens[index + 1])):
         args = args[1:]
     has_script_flag = any(t in ("-e", "-f") or t.startswith(("--expression", "--file")) for t in tokens)
-    return args if has_script_flag else args[1:]
+    scripts = {value for flag, value in zip(tokens, tokens[1:]) if flag in ("-e", "-f")}
+    return [a for a in args if a not in scripts] if has_script_flag else args[1:]
 
 
 def bash_write_targets(command, start_cwd):
     """Absolute write targets, resolving relative paths against the directory each segment runs in.
-    A subshell or command substitution can scope a `cd`, so then every path resolves against the starting directory."""
-    track_cd = "(" not in command and "`" not in command
+    An unquoted subshell or command substitution can scope a `cd`, so then every path resolves against the starting directory."""
+    track_cd = not has_subshell(command)
     cwd, targets = start_cwd, []
     for segment in split_segments(command):
         tokens = segment["tokens"]
