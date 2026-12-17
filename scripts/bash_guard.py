@@ -7,10 +7,11 @@ import tempfile
 
 from common import (FULL_TEST_GATE, SHIP_GATE, emit_decision, is_autonomous, is_gate_open, is_prompt_approved, read_gate_expiry,
                     read_payload, resolve_project_dir)
-from pytest_scope import is_full_pytest
-from shell_parse import positional_args, split_segments
+from pytest_scope import SHELL_KEYWORDS, is_full_pytest
+from shell_parse import has_subshell, positional_args, redirect_targets, split_segments, strip_redirects
 
-DESTRUCTIVE_SQL = re.compile(r"\b(DROP\s+(TABLE|DATABASE|SCHEMA)\b|TRUNCATE\s+(TABLE\s+)?[A-Za-z_\"])", re.I)
+# Without TABLE, only an uppercase TRUNCATE counts: lowercase `truncate text-sm` is a CSS class or plain prose.
+DESTRUCTIVE_SQL = re.compile(r"\b((?i:DROP\s+(?:TABLE|DATABASE|SCHEMA)\b|TRUNCATE\s+TABLE[\s\"`])|TRUNCATE\s+[A-Za-z_\"])")
 TEST_FILE_PATH = re.compile(
     r"(^|/)(test_[^/]+\.py|[^/]+_test\.(py|go)|[^/]+\.(test|spec)\.[cm]?[jt]sx?)$|(^|/)(tests?|__tests__)/"
 )
@@ -49,12 +50,15 @@ NEW_BRANCH_UNSAFE = {"-C", "-B", "-f", "--force", "--force-create", "--discard-c
 MIGRATION_TOOLS = {"alembic", "flyway", "liquibase", "migrate", "goose", "dbmate"}
 MIGRATION_RUNNERS = {"python", "python3", "php", "rails", "rake", "bundle", "npx", "npm", "pnpm", "yarn", "bun", "bunx", "knex",
                      "sequelize", "prisma", "typeorm", "diesel", "mix", "dotnet", "poetry", "uv", "make", "just", "task"}
+# alembic subcommands that only report, and its global options that take a value.
+ALEMBIC_READ = {"current", "check", "history", "heads"}
+ALEMBIC_VALUE_FLAGS = {"-x", "-c", "--config", "-n", "--name"}
 MIGRATION_ARG = re.compile(r"^(?:[\w-]+[:.])?migrat", re.I)
 GRAPHQL_MUTATION = re.compile(r"\bmutation\b")
 # Pushing straight to these is a merge without review, so it is never waived.
 DEFAULT_BRANCHES = {"main", "master"}
-# The only push autonomy waives: `git push [-u] [remote] [branch | HEAD | HEAD:branch]` to a non-default branch.
-PUSH_SAFE_FLAGS = {"-u", "--set-upstream"}
+# The only push autonomy waives: `git push [-u] [-q] [remote] [branch | HEAD | HEAD:branch]` to a non-default branch.
+PUSH_SAFE_FLAGS = {"-u", "--set-upstream", "-q", "--quiet"}
 # The SHIP commands a ship request approves; gh pr close and gate opening still ask.
 SHIP_REQUEST_LABELS = {"git commit", "git push", "gh pr create"}
 GATE_OPEN_LABEL = "opening a code-buddy gate — the user must confirm this themselves"
@@ -106,6 +110,24 @@ def is_forced_branch_delete(args):
     return "D" in flags or deletes and forced
 
 
+def are_temp_paths(targets, cwd):
+    """Every target resolves under a temp directory. False for a variable or glob, or a relative path when cwd is None."""
+    if not targets or any(c in t for t in targets for c in "$`*?[{"):
+        return False
+    expanded = [os.path.expanduser(t) for t in targets]
+    if cwd is None and not all(os.path.isabs(t) for t in expanded):
+        return False
+    resolved = [os.path.realpath(os.path.join(cwd or os.sep, t)) for t in expanded]
+    return all(r.startswith(tuple(d + os.sep for d in TEMP_DIRS)) for r in resolved)
+
+
+def is_temp_rm(args):
+    """`rm -rf` on absolute temp paths only. A relative path depends on a `cd` that may have failed, so it never counts."""
+    if "--" in args or set(redirect_targets(args)) - {"/dev/null"}:
+        return False
+    return are_temp_paths([a for a in strip_redirects(args) if not a.startswith("-")], None)
+
+
 def find_danger(tokens):
     verb = os.path.basename(tokens[0])
     args = tokens[1:]
@@ -114,7 +136,7 @@ def find_danger(tokens):
     if verb == "rm":
         flags = short_flag_chars(args)
         is_recursive = "r" in flags.lower() or "--recursive" in args
-        if is_recursive and ("f" in flags or "--force" in args):
+        if is_recursive and ("f" in flags or "--force" in args) and not is_temp_rm(args):
             return "rm -rf"
     if verb in ("docker", "docker-compose"):
         if "prune" in args:
@@ -144,10 +166,12 @@ def push_destination(ref, current):
     return None if not name or name.startswith("refs/") else name
 
 
-def unsafe_push(args, cwd):
-    """Why a push is not the plain feature-branch form autonomy may waive, else None."""
+def unsafe_push(args, cwd, branch_known):
+    """Why a push is not the plain feature-branch form autonomy may waive, else None.
+    After a branch switch in the same command the current branch is unknown, so the push must name its target branch."""
     if cwd is None:
         return "git push after cd"
+    args = strip_redirects(args)
     flags = [a for a in args if a.startswith("-")]
     refs = [a for a in args if not a.startswith("-")]
     if any(f not in PUSH_SAFE_FLAGS for f in flags):
@@ -157,6 +181,10 @@ def unsafe_push(args, cwd):
     current = run_git(cwd, "rev-parse", "--abbrev-ref", "HEAD").strip()
     if not current or current == "HEAD":
         return "git push from a detached HEAD"
+    if not branch_known:
+        current = None
+        if len(refs) < 2:
+            return "git push after switching branch"
     if len(refs) == 2:
         destination = push_destination(refs[1], current)
         if destination is None:
@@ -194,11 +222,11 @@ def is_new_branch(subcommand, args):
     return bool(NEW_BRANCH_FLAGS.get(subcommand, set()) & set(args)) and not NEW_BRANCH_UNSAFE & set(args)
 
 
-def classify_git(tokens, cwd):
+def classify_git(tokens, cwd, branch_known):
     subcommand, args = split_git(tokens)
     if subcommand == "push":
         has_global_path = any(t in GIT_OPTIONS_WITH_VALUE for t in tokens[1:tokens.index("push")])
-        reason = "git push to another repository" if has_global_path else unsafe_push(args, cwd)
+        reason = "git push to another repository" if has_global_path else unsafe_push(args, cwd, branch_known)
         return (ALWAYS, reason) if reason else (SHIP, "git push")
     if is_new_branch(subcommand, args):
         return None
@@ -263,13 +291,15 @@ def classify_gh(tokens):
     return (GH_TIERS[key], f"gh {key[0]} {key[1]}") if key in GH_TIERS else None
 
 
-def is_temp_only(args, cwd):
-    """Every target resolves under a temp directory. A variable or an unknown cwd (after `cd`) leaves it unknown."""
-    targets = [a for a in args if not a.startswith(("-", "+"))]
-    if cwd is None or not targets or any(c in a for a in targets for c in "$`*?"):
+def is_alembic_read(tokens):
+    """`alembic [options] current|check|history|heads`, also behind a runner such as `uv run`."""
+    start = next((i for i, t in enumerate(tokens) if os.path.basename(t) == "alembic"), None)
+    if start is None:
         return False
-    resolved = [os.path.realpath(os.path.join(cwd, os.path.expanduser(a))) for a in targets]
-    return all(r.startswith(tuple(d + os.sep for d in TEMP_DIRS)) for r in resolved)
+    rest = tokens[start + 1:]
+    while rest and rest[0].startswith("-"):
+        rest = rest[2 if rest[0] in ALEMBIC_VALUE_FLAGS else 1:]
+    return bool(rest) and rest[0] in ALEMBIC_READ
 
 
 def is_migration(verb, args):
@@ -278,8 +308,40 @@ def is_migration(verb, args):
     return verb in MIGRATION_RUNNERS and any(a in MIGRATION_TOOLS or MIGRATION_ARG.match(a) for a in args)
 
 
-def classify(segment, cwd):
-    """Segment → (tier, label) for a command that needs confirmation, else None. cwd is None after a `cd`."""
+def without_keywords(tokens):
+    """The command behind `if`, `then`, `do`, `{`."""
+    while len(tokens) > 1 and tokens[0] in SHELL_KEYWORDS:
+        tokens = tokens[1:]
+    return tokens
+
+
+def branch_known_after(tokens, branch_known):
+    """Whether the branch read before the command ran still tells where a later push goes.
+    Switching to an existing branch loses it, and creating one later doesn't bring it back: `checkout -b` may fail and stay on main."""
+    verb = os.path.basename(tokens[0])
+    if verb == "gh" and positional_args(["gh", *gh_args(tokens)])[:2] == ["pr", "checkout"]:
+        return False
+    subcommand, args = split_git(tokens) if verb == "git" else ("", [])
+    if subcommand not in NEW_BRANCH_FLAGS:
+        return branch_known
+    return branch_known and is_new_branch(subcommand, args) and not DEFAULT_BRANCHES & set(args[:2])
+
+
+def cwd_after_cd(segment, cwd):
+    """Directory after a `cd` segment, or None when it isn't certain: a variable, `cd -`, a missing folder, or a cd inside bash -c."""
+    tokens = segment["tokens"]
+    if segment["nested"] or len(tokens) != 2 or tokens[1].startswith("-") or any(c in tokens[1] for c in "$`*?{"):
+        return None
+    target = os.path.expanduser(tokens[1])
+    if cwd is None and not os.path.isabs(target):
+        return None
+    path = os.path.realpath(os.path.join(cwd or os.sep, target))
+    return path if os.path.isdir(path) else None
+
+
+def classify(segment, start_cwd, push_cwd, branch_known):
+    """Segment → (tier, label) for a command that needs confirmation, else None.
+    start_cwd is None after any `cd`; push_cwd follows a literal `cd` and is None only when the directory is unknown."""
     tokens = segment["tokens"]
     verb = os.path.basename(tokens[0])
     args = positional_args(tokens)
@@ -287,9 +349,10 @@ def classify(segment, cwd):
         return ALWAYS, "sudo"
     if verb in VERB_TIERS:
         target_args = args[1:] if verb in ("chmod", "chown") else args
-        return None if is_temp_only(target_args, cwd) else (VERB_TIERS[verb], verb)
+        targets = [a for a in target_args if not a.startswith("+")]
+        return None if are_temp_paths(targets, start_cwd) else (VERB_TIERS[verb], verb)
     if verb == "git":
-        return classify_git(tokens, cwd)
+        return classify_git(tokens, push_cwd, branch_known)
     if verb == "gh":
         return classify_gh(tokens)
     if (verb, args[0] if args else "") in PUBLISH_COMMANDS:
@@ -300,7 +363,7 @@ def classify(segment, cwd):
         return tier, "docker " + " ".join(docker_words)
     if verb in PACKAGE_MANAGERS and args[:1] and args[0] in PACKAGE_TIERS:
         return PACKAGE_TIERS[args[0]], f"{verb} {args[0]}"
-    if is_migration(verb, args):
+    if is_migration(verb, args) and not is_alembic_read(tokens):
         return ALWAYS, "DB migration"
     return classify_gate_command(tokens)
 
@@ -386,12 +449,20 @@ def main():
             return
 
     run_mode = read_gate_expiry("build", project_dir) == math.inf
-    cwd = payload.get("cwd") or project_dir
+    start_cwd = push_cwd = payload.get("cwd") or project_dir
+    # A cd inside a subshell ends with it, so then no cd is followed.
+    can_follow_cd = not has_subshell(command)
+    branch_known = True
     classified = []
     for segment in segments:
-        if os.path.basename(segment["tokens"][0]) == "cd":
-            cwd = None
-        classified.append(classify(segment, cwd))
+        tokens = without_keywords(segment["tokens"])
+        if os.path.basename(tokens[0]) in ("cd", "pushd", "popd"):
+            start_cwd = None
+            # Behind a keyword the cd may not run, or may run in a loop.
+            is_plain_cd = tokens[0] == "cd" and tokens is segment["tokens"]
+            push_cwd = cwd_after_cd(segment, push_cwd) if can_follow_cd and is_plain_cd else None
+        branch_known = branch_known_after(tokens, branch_known)
+        classified.append(classify(segment, start_cwd, push_cwd, branch_known))
     classified = [c for c in classified if c]
     shipping = is_prompt_approved(SHIP_GATE, payload, project_dir)
     confirms = [label for tier, label in classified

@@ -8,6 +8,12 @@ SEPARATOR_CHARS = set(";&|()")
 WRAPPER_COMMANDS = {"sudo", "command", "time", "env", "nohup", "exec", "xargs"}
 NESTED_SHELLS = {"bash", "sh", "zsh"}
 ENV_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+# The `2` of `2>&1`. Without a space before `>`, the number belongs to the redirect and is not an argument.
+REDIRECT_FD = re.compile(r"(?<=\s)\d+(?=[<>])")
+QUOTED_OR_ESCAPED = re.compile(r"""\\.|'[^']*'|"(?:\\.|[^"\\])*\"""", re.S)
+# Quoted text is matched first so a `#` inside it is kept. A comment holding `"…)` may be the tail of a nested "$(… "#")", so it is kept too.
+COMMENT_OR_CONTINUATION = re.compile(
+    r"""(?P<continuation>\\\n)|\\.|'[^']*'|"(?:\\.|[^"\\])*"|(?P<comment>(?<![^\s;&|()])#(?![^\n]*"[^\n]*\))[^\n]*)""", re.S)
 
 
 def strip_heredoc_bodies(command):
@@ -24,9 +30,22 @@ def strip_heredoc_bodies(command):
     return "\n".join(kept_lines)
 
 
+def strip_comments(command):
+    """Join `\` line continuations and drop comments up to the end of their line, so the lines after a comment are still read."""
+    return COMMENT_OR_CONTINUATION.sub(lambda m: "" if m["continuation"] or m["comment"] else m[0], command)
+
+
+def has_subshell(command):
+    """True for `(...)`, `$(...)` or backticks outside quotes. Parentheses in quoted text or a heredoc body don't count."""
+    bare = QUOTED_OR_ESCAPED.sub("", strip_comments(strip_heredoc_bodies(command)))
+    return "(" in bare or "`" in bare
+
+
 def tokenize(command):
+    command = REDIRECT_FD.sub("", strip_comments(command))
     lexer = shlex.shlex(command.replace("\n", " ; "), posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
+    lexer.commenters = ""
     try:
         return list(lexer)
     except ValueError:
@@ -47,7 +66,7 @@ def unwrap(tokens):
 
 
 def split_segments(command):
-    """Command string → [{'tokens': [...], 'sudo': bool}, ...]. Also expands the inside of bash -c '...'."""
+    """Command string → [{'tokens': [...], 'sudo': bool, 'nested': bool}, ...]. Also expands the inside of bash -c '...' (nested)."""
     segments, current = [], []
     for token in tokenize(strip_heredoc_bodies(command)) + [";"]:
         if not is_separator(token):
@@ -58,9 +77,9 @@ def split_segments(command):
         if not tokens:
             continue
         if os.path.basename(tokens[0]) in NESTED_SHELLS and "-c" in tokens[1:-1]:
-            segments += split_segments(tokens[tokens.index("-c") + 1])
+            segments += [{**s, "nested": True} for s in split_segments(tokens[tokens.index("-c") + 1])]
             continue
-        segments.append({"tokens": tokens, "sudo": used_sudo})
+        segments.append({"tokens": tokens, "sudo": used_sudo, "nested": False})
     return segments
 
 
@@ -77,17 +96,20 @@ def redirect_targets(tokens):
     return targets
 
 
+def strip_redirects(tokens):
+    """Tokens without redirections and their targets. The word after `>&` stays unless it is a file descriptor (`1`, `-`)."""
+    kept, index = [], 0
+    while index < len(tokens):
+        if not is_redirect(tokens[index]):
+            kept.append(tokens[index])
+            index += 1
+            continue
+        target = tokens[index + 1] if index + 1 < len(tokens) else ""
+        takes_target = not tokens[index].endswith("&") or target.isdigit() or target == "-"
+        index += 2 if takes_target else 1
+    return kept
+
+
 def positional_args(tokens):
     """Arguments excluding the command name, flags, and redirections."""
-    args, skip_next = [], False
-    for token in tokens[1:]:
-        if skip_next:
-            skip_next = False
-            continue
-        if is_redirect(token):
-            skip_next = not token.endswith("&")
-            continue
-        if token.startswith("-"):
-            continue
-        args.append(token)
-    return args
+    return [t for t in strip_redirects(tokens[1:]) if not t.startswith("-")]

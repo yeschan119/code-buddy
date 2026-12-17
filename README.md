@@ -106,13 +106,13 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 
 | Level | Command | How to allow |
 |---|---|---|
-| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, `branch -D` and tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:open-gate on [min]` |
+| Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, `branch -D` and tag deletion, `checkout --`/`restore`, `rm -rf` (unless every target is an absolute path in a temp dir), `docker down -v`·`prune`, `DROP`/`TRUNCATE` (lowercase `truncate` only with `table`) | `/code-buddy:open-gate on [min]` |
 | Block | `gh pr create` without `--base` | Specify `--base` |
 | Block | `pytest` on the whole suite: no test file, test id, subfolder, `-k`/`-m` selection, `--lf` or `--testmon`. Autopilot does not skip it. Other test runners are not checked | Name the related test files, or type `/code-buddy:full-test` |
 | Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…` (not `switch -c`/`checkout -b` or listing forms like `branch -a`, `remote -v`), `rm`, `chmod`, `chown` outside temp dirs, package installs, `docker up/down/stop/restart/build` | Approve in the prompt — skipped while the build gate is in run mode or autopilot is on |
 | Confirm · ship | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | Approve in the prompt — skipped while `/code-buddy:test-commit-gate` or autopilot is on |
-| Confirm · ship | `git commit`, `git push [-u] [remote] [branch]` to a feature branch, `gh pr create/close/reopen` | Approve in the prompt — skipped while autopilot is on |
-| Confirm · always | `sudo`, `gh pr merge`, `git push` to the default branch, `gh repo`/`gh release` changes, `gh api` writes and GraphQL mutations, `docker rm/rmi/kill`, package publish, running migrations (`alembic`, `manage.py migrate`, `db:migrate`…) | Approve in the confirmation prompt — never skipped |
+| Confirm · ship | `git commit`, `git push [-u] [-q] [remote] [branch]` to a feature branch (after a branch switch in the same command, only with the branch named), `gh pr create/close/reopen` | Approve in the prompt — skipped while autopilot is on |
+| Confirm · always | `sudo`, `gh pr merge`, `git push` to the default branch, `gh repo`/`gh release` changes, `gh api` writes and GraphQL mutations, `docker rm/rmi/kill`, package publish, running migrations (`alembic`, `manage.py migrate`, `db:migrate`…; not `alembic current/check/history/heads`) | Approve in the confirmation prompt — never skipped |
 
 Decisions are based on where a command **appears**. Text like `rm -rf` inside a commit message or heredoc body is not blocked just for being there.
 
