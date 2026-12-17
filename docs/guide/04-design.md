@@ -82,6 +82,8 @@ prototype a few options for the new dropdown menu. take screenshots or videos fo
 
 The [prototype manual](../../manuals/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
 
+For a UI change, [`/ui-preview`](../../skills/ui-preview/SKILL.md) puts the mockups on a Claude Design canvas so you pick one before the code edit. After the build, it shows before/after captures of the running app before the commit.
+
 The same idea scales up to a real design. Pair `/sketch-types-first` with prototypes and keep a review gate:
 
 ```text
