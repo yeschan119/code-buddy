@@ -89,6 +89,7 @@ Follow the existing style and limit changes to the requested scope. Naming, exce
 
 ## Verification
 - Use only verification commands that exist in the repo; if there are none, say so. Verification scripts go in the scratchpad, not the repo.
+- Run only the tests that exercise the changed code: the test files for the changed functions and their direct callers, or the repo's own affected-test selection. Name those files in every verification plan and subagent brief; never write "run the full suite". Only the user starts a full run, by typing `/code-buddy:full-test`; a hook blocks a pytest run that names no tests. When the change reaches every test (dependencies, build image, migrations, shared test setup), run the related tests, say why a full run is worth it, and let the user decide. This wins over any general instruction to run the full suite. List what ran in the report.
 - The author never approves its own work: hand the approved verification plan to a fresh `code-buddy:delegate-worker` that did not write the code, and report its verdict (PASS · FAIL · INCOMPLETE) with commands and output.
 - Don't commit test files you weren't asked for. If an existing test assertion needs changing, report it first.
 

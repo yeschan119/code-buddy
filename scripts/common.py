@@ -17,6 +17,8 @@ RUN_MODE = "run"
 AUTONOMY_GATE = "autonomy"
 # Ship approval: a commit & pr / drive-pr / open-pr prompt approves commit, push and PR creation until the next prompt.
 SHIP_GATE = "ship"
+# Full test approval: only a typed /code-buddy:full-test allows a full suite run, until the next prompt.
+FULL_TEST_GATE = "fulltest"
 UNSAFE_NAME_CHARS = re.compile(r"[^A-Za-z0-9_-]")
 
 
@@ -90,13 +92,13 @@ def is_autonomous(payload, project_dir):
     return bool(session_id) and gate_file(autonomy_gate_name(session_id), project_dir).exists()
 
 
-def ship_file(session_id, project_dir):
-    return gate_file(f"{SHIP_GATE}-{UNSAFE_NAME_CHARS.sub('_', session_id)}", project_dir)
+def prompt_approval_file(gate_name, session_id, project_dir):
+    return gate_file(f"{gate_name}-{UNSAFE_NAME_CHARS.sub('_', session_id)}", project_dir)
 
 
-def set_ship_approval(project_dir, session_id, approved):
-    """Record or clear this session's ship approval. Each prompt sets it again, so it lasts one request."""
-    path = ship_file(session_id, project_dir)
+def set_prompt_approval(gate_name, project_dir, session_id, approved):
+    """Record or clear what this session's prompt approved. Each prompt sets it again, so it lasts one request."""
+    path = prompt_approval_file(gate_name, session_id, project_dir)
     if approved:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"{session_id}\n")
@@ -104,9 +106,9 @@ def set_ship_approval(project_dir, session_id, approved):
         path.unlink(missing_ok=True)
 
 
-def is_ship_approved(payload, project_dir):
+def is_prompt_approved(gate_name, payload, project_dir):
     session_id = (payload.get("session_id") or "").strip()
-    return bool(session_id) and ship_file(session_id, project_dir).exists()
+    return bool(session_id) and prompt_approval_file(gate_name, session_id, project_dir).exists()
 
 
 def disable_autonomy(project_dir):

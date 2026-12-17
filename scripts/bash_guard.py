@@ -1,11 +1,13 @@
-"""PreToolUse(Bash) guard — blocks irreversible commands and test-file commits, enforces PR --base, confirms outward-facing commands."""
+"""PreToolUse(Bash) guard — blocks irreversible commands, full test suite runs and test-file commits, enforces PR --base, confirms outward-facing commands."""
 import math
 import os
 import re
 import subprocess
 import tempfile
 
-from common import emit_decision, is_autonomous, is_gate_open, is_ship_approved, read_gate_expiry, read_payload, resolve_project_dir
+from common import (FULL_TEST_GATE, SHIP_GATE, emit_decision, is_autonomous, is_gate_open, is_prompt_approved, read_gate_expiry,
+                    read_payload, resolve_project_dir)
+from pytest_scope import is_full_pytest
 from shell_parse import positional_args, split_segments
 
 DESTRUCTIVE_SQL = re.compile(r"\b(DROP\s+(TABLE|DATABASE|SCHEMA)\b|TRUNCATE\s+(TABLE\s+)?[A-Za-z_\"])", re.I)
@@ -362,6 +364,12 @@ def main():
                                   "recovery to the user, and run it only after the user opens /code-buddy:open-gate on [minutes].")
             return
 
+    if any(is_full_pytest(s["tokens"]) for s in segments) and not is_prompt_approved(FULL_TEST_GATE, payload, project_dir):
+        emit_decision("deny", "[code-buddy] This runs the full test suite. Name the test files that exercise the changed code instead "
+                              "(pytest tests/test_x.py). If the change needs the full suite, tell the user why and ask them to type "
+                              "/code-buddy:full-test; don't reach it another way.")
+        return
+
     if any(is_pr_create_without_base(s["tokens"]) for s in segments):
         emit_decision("deny", "[code-buddy] gh pr create has no --base. Without it the PR targets the default branch — specify the base.")
         return
@@ -385,7 +393,7 @@ def main():
             cwd = None
         classified.append(classify(segment, cwd))
     classified = [c for c in classified if c]
-    shipping = is_ship_approved(payload, project_dir)
+    shipping = is_prompt_approved(SHIP_GATE, payload, project_dir)
     confirms = [label for tier, label in classified
                 if not (TIER_PASSES[tier](run_mode, autonomous) or shipping and tier == SHIP and label in SHIP_REQUEST_LABELS)]
     if confirms:
