@@ -2,7 +2,8 @@
 import json
 import re
 
-from common import enable_autonomy, find_repository_root, read_payload, resolve_project_dir, set_ship_approval
+from common import (FULL_TEST_GATE, SHIP_GATE, enable_autonomy, find_repository_root, read_payload, resolve_project_dir,
+                    set_prompt_approval)
 
 # Seen by Claude only; the user is never asked anything.
 REMINDER = (
@@ -23,6 +24,8 @@ AUTOPILOT_KO = re.compile(r"(?<![^\s,.!~;])묻지\s?말고\s?진행(?:해\s?(?:�
 SHIP_REQUEST = re.compile(r"(?:commit\s*(?:&|and|\+|,|/)?\s*|커밋\s*(?:하고|&|및|,|\+|/|후)?\s*|(?<![\w-])(?:drive|open)-)pr(?![A-Za-z0-9-])", re.I)
 # A ship phrase under a negation is a mention, not a request.
 SHIP_NEGATION = re.compile(r"하지\s?(?:마|말)|\b(?:don'?t|do not|never)\b|절대", re.I)
+# Only the typed command approves a full suite run, so a mention of full tests never does.
+FULL_TEST_COMMAND = re.compile(r"^/(code-buddy:)?full-test(\s|$)")
 SHIP_NOTE = (
     " [code-buddy] This prompt is a ship request: it approves commit, push to a feature branch and PR creation for this "
     "request. Do not ask before committing, pushing or opening the PR; list the commits and base in the final report. "
@@ -39,13 +42,12 @@ def wants_autopilot(prompt):
     return bool(AUTOPILOT_COMMAND.match(prompt) or AUTOPILOT_KO.search(prompt))
 
 
-def record_ship_approval(payload, approved):
-    """Set or clear this session's ship approval; False when the payload has no session or the cwd is outside a git repo."""
+def record_prompt_approval(gate_name, payload, approved):
+    """Set or clear one approval for this session; False when the payload has no session."""
     session_id = (payload.get("session_id") or "").strip()
-    project_dir = resolve_project_dir(payload)
-    if not session_id or not find_repository_root(project_dir):
+    if not session_id:
         return False
-    set_ship_approval(project_dir, session_id, approved)
+    set_prompt_approval(gate_name, resolve_project_dir(payload), session_id, approved)
     return True
 
 
@@ -71,8 +73,10 @@ def main():
         return
     is_slash_command = bool(SLASH_COMMAND.match(prompt))
     context = "" if is_slash_command else REMINDER
-    wants_ship = bool(SHIP_REQUEST.search(prompt)) and not SHIP_NEGATION.search(prompt)
-    if record_ship_approval(payload, wants_ship) and wants_ship:
+    wants_ship = (bool(SHIP_REQUEST.search(prompt)) and not SHIP_NEGATION.search(prompt)
+                  and bool(find_repository_root(resolve_project_dir(payload))))
+    record_prompt_approval(FULL_TEST_GATE, payload, bool(FULL_TEST_COMMAND.match(prompt)))
+    if record_prompt_approval(SHIP_GATE, payload, wants_ship) and wants_ship:
         context += SHIP_NOTE
     if wants_autopilot(prompt) and turn_on_autonomy(payload):
         context += AUTONOMY_NOTE

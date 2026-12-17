@@ -77,6 +77,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | | `/code-buddy:record-lessons` | Records user corrections in `.claude/lessons.md` (auto-injected next session) and proposes skill edits |
 | | `/code-buddy:open-gate` | Turns the dangerous-command gate on/off: `on [minutes]` · `off` · `status`; with no argument, opens it and continues the session's work (user only) |
 | | `/code-buddy:test-commit-gate` | Turns the test-file commit gate on/off: `on [minutes]` · `off` · `status`; with no argument, opens it and continues the session's work (user only) |
+| | `/code-buddy:full-test` | Runs the repo's full test suite once. Typing it is the only way a full pytest run is allowed, and it lasts until your next prompt (user only) |
 | | `/code-buddy:autopilot [task]` | Runs one task end to end without approvals for this session; with no task, runs the work in progress in this session; PR merge, pushing to the default branch and irreversible commands still stop. `/code-buddy:break-ground off` ends it (user only) |
 | | `/code-buddy:toggle-statusline` | Turns the HUD statusline on/off: `branch` / `Model · 5h·day·wk usage · session · ctx%`. Backs up and restores the previous `statusLine` (user only) |
 | | 35 more | Engineering skills — see [Manuals, skills and principles](#manuals-skills-and-principles) |
@@ -84,7 +85,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 | Agents | `delegate-worker` · `comment-hunter` | Delegate for each manual step (code, verification, helpers) · read-only comment reviewer |
 | Hooks | `session_start.py` | Injects rules, gate commands and project lessons |
 | | `prompt_reminder.py` | On each prompt (slash commands get no reminder), reminds Claude to pick a manual and name it on the reply's first line, and turns on autopilot autonomy for `/code-buddy:autopilot <task>`, or a prompt ending with "묻지 말고 진행". Claude-only context; the user is asked nothing |
-| | `bash_guard.py` | Blocks irreversible commands, asks before test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations (a commit & pr / open-pr / drive-pr prompt approves its own commit, feature-branch push and PR) |
+| | `bash_guard.py` | Blocks irreversible commands and pytest runs that name no tests, asks before test-file commits, enforces `gh pr create --base`, asks for confirmation on commit, push, PR, rm, sudo, package installs and migrations (a commit & pr / open-pr / drive-pr prompt approves its own commit, feature-branch push and PR) |
 | | `build_gate.py` | Blocks edits to code files inside a git repo until approval (`.md`, `.claude/`, `docs/` excluded) |
 | Statusline | `statusline.py` · `hud.py` | HUD renderer from Claude Code's statusline stdin (no token or network access) · `/code-buddy:toggle-statusline` on/off |
 
@@ -107,6 +108,7 @@ Mods run as your user with no sandbox. Check them with `claude plugin validate m
 |---|---|---|
 | Block | `push --force`·`push +ref`, `reset --hard`, `clean`, `commit --amend`, `branch -D` and tag deletion, `checkout --`/`restore`, `rm -rf`, `docker down -v`·`prune`, `DROP`/`TRUNCATE` | `/code-buddy:open-gate on [min]` |
 | Block | `gh pr create` without `--base` | Specify `--base` |
+| Block | `pytest` on the whole suite: no test file, test id, subfolder, `-k`/`-m` selection, `--lf` or `--testmon`. Autopilot does not skip it. Other test runners are not checked | Name the related test files, or type `/code-buddy:full-test` |
 | Confirm · local | `git checkout/switch/stash/branch/pull/rebase/merge/reset…` (not `switch -c`/`checkout -b` or listing forms like `branch -a`, `remote -v`), `rm`, `chmod`, `chown` outside temp dirs, package installs, `docker up/down/stop/restart/build` | Approve in the prompt — skipped while the build gate is in run mode or autopilot is on |
 | Confirm · ship | Test files (`test_*.py`, `*_test.py/go`, `*.test/spec.[jt]s(x)`, `tests/`) included in a commit | Approve in the prompt — skipped while `/code-buddy:test-commit-gate` or autopilot is on |
 | Confirm · ship | `git commit`, `git push [-u] [remote] [branch]` to a feature branch, `gh pr create/close/reopen` | Approve in the prompt — skipped while autopilot is on |
